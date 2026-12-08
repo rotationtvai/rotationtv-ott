@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>RotationTV</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" integrity="sha384-w6Gb3fXHb5e1LUYa/hYA5Q41bEDglN5ZPCG7Jvnoo8/X90oGnlPqBlBJCe38mEMm" crossorigin="anonymous"></script>
+    <style>
+      :root {
+        --bg: #0b0e13;
+        --bg-raise: #141922;
+        --bg-card: #1a212e;
+        --ink: #f2f4f7;
+        --ink-dim: #a7b0bf;
+        --ink-faint: #8a97a8;
+        --line: rgba(255, 255, 255, 0.09);
+        --accent: #e8323f;
+        --accent-ink: #ffffff;
+        --live: #d92d20;
+        --teal: #14b8a6;
+        --header-bg: rgba(11, 14, 19, 0.82);
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f4f5f7;
+          --bg-raise: #ffffff;
+          --bg-card: #e8ebef;
+          --ink: #131820;
+          --ink-dim: #4c5768;
+          --ink-faint: #5d6878;
+          --line: rgba(19, 24, 32, 0.12);
+          --header-bg: rgba(244, 245, 247, 0.85);
+          --shadow: 0 18px 50px rgba(19, 24, 32, 0.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+      .skip-link { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; background: var(--bg-raise); color: var(--ink); z-index: 200; border-radius: 0 6px 0 0; font-weight: 700; text-decoration: none; }
+      .skip-link:focus { width: auto; height: auto; padding: 0.7rem 1rem; white-space: normal; bottom: auto; top: 0; border-radius: 0 0 6px 0; }
+
+      /* ---------- Header ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 0.65rem clamp(1rem, 4vw, 3rem);
+        background: var(--header-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--accent);
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 0.35rem 0;
+      }
+      nav { display: flex; gap: 0.25rem; }
+      nav a {
+        color: var(--ink-dim);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 0.55rem 0.7rem;
+        border-radius: 6px;
+        min-height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+      }
+      nav a:hover, nav a:focus-visible { color: var(--ink); background: var(--bg-card); }
+      .search-wrap { margin-left: auto; position: relative; }
+      .search-wrap input {
+        width: min(240px, 42vw);
+        min-height: 2.25rem;
+        padding: 0.45rem 0.8rem 0.45rem 2.1rem;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--bg-card);
+        color: var(--ink);
+      }
+      .search-wrap input::placeholder { color: var(--ink-faint); }
+      .search-wrap svg {
+        position: absolute;
+        left: 0.6rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px; height: 16px;
+        stroke: var(--ink-faint);
+        pointer-events: none;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative;
+        min-height: min(72vh, 560px);
+        display: flex;
+        align-items: flex-end;
+        padding: clamp(1.25rem, 4vw, 3rem);
+        background:
+          radial-gradient(1100px 480px at 78% 18%, rgba(20, 184, 166, 0.35), transparent 60%),
+          radial-gradient(800px 420px at 12% 85%, rgba(232, 50, 63, 0.22), transparent 55%),
+          linear-gradient(160deg, #0d2b33 0%, #0b0e13 55%, #131720 100%);
+        color: #f2f4f7;
+        overflow: hidden;
+      }
+      .hero::after {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(to top, var(--bg) 0%, transparent 32%);
+        pointer-events: none;
+      }
+      .hero-inner { position: relative; z-index: 1; max-width: 620px; padding-bottom: 1.5rem; }
+      .hero-kicker {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #7ee8dc;
+        margin: 0 0 0.6rem;
+      }
+      .hero h1 {
+        margin: 0 0 0.8rem;
+        font-size: clamp(2.4rem, 6.5vw, 4.2rem);
+        line-height: 1.02;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .hero p.lede { margin: 0 0 1.4rem; font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.55; color: #d6dce6; max-width: 34rem; }
+      .hero-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.6rem 1.4rem;
+        border-radius: 6px;
+        border: 0;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+      .btn-play { background: #f2f4f7; color: #10131a; }
+      .btn-play:hover { background: #ffffff; }
+      .btn-info { background: rgba(120, 130, 145, 0.45); color: #f2f4f7; }
+      .btn-info:hover { background: rgba(120, 130, 145, 0.65); }
+      .btn-accent { background: #d92d20; color: var(--accent-ink); }
+      .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+
+      /* ---------- Rows ---------- */
+      main { padding-bottom: 2rem; }
+      .row-section { margin-top: 1.8rem; }
+      .row-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 clamp(1rem, 4vw, 3rem);
+        margin-bottom: 0.7rem;
+      }
+      .row-head h2 { margin: 0; font-size: clamp(1.15rem, 2.4vw, 1.45rem); font-weight: 700; letter-spacing: -0.01em; }
+      .row-nav { display: flex; gap: 0.4rem; }
+      .row-nav button {
+        width: 2.5rem; height: 2.5rem;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: var(--bg-raise);
+        color: var(--ink);
+        font-size: 1.3rem; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .row-nav button:hover { background: var(--bg-card); }
+      .scroller {
+        display: flex; gap: 0.8rem;
+        overflow-x: auto;
+        padding: 0.2rem clamp(1rem, 4vw, 3rem) 0.6rem;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+      }
+      .scroller::-webkit-scrollbar { display: none; }
+
+      .card {
+        flex: 0 0 auto;
+        width: 240px;
+        scroll-snap-align: start;
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        text-align: left;
+        padding: 0;
+        color: var(--ink);
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--ink-faint); }
+      .poster {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: linear-gradient(135deg, var(--a), var(--b));
+        display: flex; align-items: flex-end;
+        padding: 0.7rem 0.85rem;
+      }
+      .poster .p-title {
+        font-weight: 800; font-size: 1.12rem; line-height: 1.15; color: #fff;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+        letter-spacing: -0.01em;
+      }
+      .card-body { padding: 0.65rem 0.85rem 0.8rem; }
+      .card-body .c-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 0.15rem; }
+      .card-body .c-meta { color: var(--ink-dim); font-size: 0.85rem; margin: 0; }
+
+      .rating {
+        position: absolute; top: 0.6rem; right: 0.6rem;
+        background: rgba(0, 0, 0, 0.65); color: #fff;
+        font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+        padding: 0.22rem 0.5rem; border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+      }
+      .live-badge {
+        position: absolute; top: 0.6rem; left: 0.6rem;
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        background: var(--live); color: #fff;
+        font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
+        padding: 0.22rem 0.5rem; border-radius: 4px;
+      }
+      .live-badge::before {
+        content: ""; width: 6px; height: 6px; border-radius: 50%;
+        background: #fff; animation: pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @media (prefers-reduced-motion: reduce) {
+        .live-badge::before { animation: none; }
+        html { scroll-behavior: auto; }
+        .card { transition: none; }
+      }
+      .progress {
+        height: 5px; border-radius: 3px;
+        background: var(--bg-card);
+        margin-top: 0.55rem; overflow: hidden;
+      }
+      .progress > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+      .progress-label { display: flex; justify-content: space-between; color: var(--ink-faint); font-size: 0.75rem; margin-top: 0.3rem; }
+
+      .no-results {
+        display: none;
+        margin: 2.5rem clamp(1rem, 4vw, 3rem);
+        padding: 1.4rem;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        color: var(--ink-dim);
+        text-align: center;
+      }
+
+      footer {
+        padding: 2rem clamp(1rem, 4vw, 3rem) 2.5rem;
+        color: var(--ink-faint);
+        font-size: 0.85rem;
+        border-top: 1px solid var(--line);
+        margin-top: 2rem;
+      }
+
+      /* ---------- Modals ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 60;
+        background: rgba(4, 6, 9, 0.72);
+        display: none;
+        align-items: center; justify-content: center;
+        padding: 1rem;
+      }
+      .overlay.open { display: flex; }
+      .modal {
+        background: var(--bg-raise);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        width: min(620px, 100%);
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+      .modal-banner {
+        aspect-ratio: 16 / 7;
+        background: linear-gradient(135deg, var(--a, #134e4a), var(--b, #0b0e13));
+        display: flex; align-items: flex-end;
+        padding: 1.1rem 1.4rem;
+        border-radius: 14px 14px 0 0;
+      }
+      .modal-banner h3 { margin: 0; color: #fff; font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+      .modal-body { padding: 1.2rem 1.4rem 1.4rem; }
+      .modal-meta { color: var(--teal); font-weight: 700; font-size: 0.92rem; margin: 0 0 0.6rem; }
+      @media (prefers-color-scheme: light) { .modal-meta { color: #0f766e; } }
+      .modal-desc { line-height: 1.6; color: var(--ink); margin: 0 0 1rem; }
+      .stream-note {
+        background: var(--bg-card);
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        font-size: 0.9rem;
+        color: var(--ink-dim);
+        line-height: 1.5;
+        margin: 0 0 0.9rem;
+      }
+      .stream-note a { color: var(--teal); font-weight: 700; }
+      @media (prefers-color-scheme: light) { .stream-note a { color: #0f766e; } }
+      .stream-input {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.6rem 0.85rem;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        margin-bottom: 1rem;
+      }
+      .stream-input::placeholder { color: var(--ink-faint); }
+      .modal-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+      /* Player modal */
+      .player-modal { width: min(880px, 100%); background: #05070a; color: #f2f4f7; border-color: rgba(255,255,255,0.14); }
+      .player-head {
+        display: flex; align-items: center; gap: 0.7rem;
+        padding: 0.85rem 1.1rem;
+      }
+      .player-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .player-live {
+        background: var(--live); color: #fff;
+        font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
+        padding: 0.22rem 0.5rem; border-radius: 4px;
+      }
+      .player-close {
+        width: 2.5rem; height: 2.5rem; flex: none;
+        border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.08); color: #f2f4f7;
+        font-size: 1.15rem; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .player-frame { position: relative; background: #000; aspect-ratio: 16 / 9; }
+      .player-frame video { width: 100%; height: 100%; display: block; background: #000; }
+      .player-status {
+        padding: 0.8rem 1.1rem 1rem;
+        font-size: 0.88rem; color: #a7b0bf; line-height: 1.5;
+        word-break: break-all;
+      }
+      .player-status .src { color: #6e7889; }
+      .player-status.error { color: #ff8a80; }
+
+      .format-strip {
+        margin: 1.25rem clamp(1rem, 4vw, 3rem) 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--bg-raise);
+        display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      }
+      .format-strip strong { font-size: 1.05rem; }
+      .format-strip p { margin: 0.25rem 0 0; color: var(--ink-dim); font-size: 0.92rem; line-height: 1.5; max-width: 46rem; }
+      .runtime-pill {
+        flex: none; background: var(--accent); color: #fff; font-weight: 800; letter-spacing: 0.04em;
+        padding: 0.55rem 0.85rem; border-radius: 999px; font-size: 0.92rem; white-space: nowrap;
+      }
+      .hero-runtime { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0 0 1rem; }
+      .hero-runtime span { border:1px solid rgba(255,255,255,0.28); padding:0.3rem 0.6rem; border-radius:999px; font-size:0.82rem; font-weight:700; color:#fff; background:rgba(255,255,255,0.08); }
+      .episode-list { margin: 0 0 1rem; border-top:1px solid var(--line); }
+      .episode-list h4 { margin: 1rem 0 0.5rem; font-size: 0.95rem; }
+      .ep-row { display:flex; justify-content:space-between; gap:1rem; padding:0.55rem 0; border-bottom:1px solid var(--line); font-size:0.92rem; }
+      .ep-row span:last-child { color: var(--teal); font-weight:700; white-space:nowrap; }
+      @media (prefers-color-scheme: light) { .ep-row span:last-child { color:#0f766e; } }
+
+      /* ---------- Ads, plans & policies ---------- */
+      .ad-bar {
+        margin: 1rem clamp(1rem, 4vw, 3rem) 0;
+        padding: 0.95rem 1.15rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--bg-raise);
+        display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center;
+      }
+      .ad-chip {
+        flex: none;
+        background: var(--teal); color: #04211d;
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+        padding: 0.3rem 0.55rem; border-radius: 4px;
+      }
+      .ad-bar p { margin: 0; flex: 1; min-width: 220px; color: var(--ink-dim); font-size: 0.95rem; line-height: 1.5; }
+      .ad-bar p strong { color: var(--ink); }
+      .ad-bar-link { color: var(--teal); font-weight: 700; white-space: nowrap; }
+      @media (prefers-color-scheme: light) { .ad-bar-link { color: #0f766e; } }
+
+      .live-note { padding: 0.35rem clamp(1rem, 4vw, 3rem) 0; color: var(--ink-faint); font-size: 0.88rem; margin: 0; }
+
+      /* ---------- Program guide ---------- */
+      .guide-note { padding: 0 clamp(1rem, 4vw, 3rem); color: var(--ink-dim); font-size: 0.92rem; line-height: 1.55; margin: 0; max-width: 52rem; }
+      .guide-row {
+        display: grid; grid-template-columns: 190px 1fr 1fr; gap: 1.25rem; align-items: start;
+        margin: 0 clamp(1rem, 4vw, 3rem); padding: 1.05rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .guide-row:first-child { border-top: 0; }
+      .guide-chan strong { font-size: 1rem; display: block; }
+      .guide-chan .g-genre { display: block; color: var(--ink-faint); font-size: 0.85rem; margin: 0.2rem 0 0.65rem; }
+      .guide-watch { min-height: 2.25rem; padding: 0.4rem 0.95rem; font-size: 0.9rem; }
+      .guide-label { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.35rem; }
+      .guide-now .g-name { font-size: 1.02rem; font-weight: 700; display: block; }
+      .guide-time { display: block; color: var(--ink-dim); font-size: 0.85rem; margin-top: 0.2rem; }
+      .guide-next ul { list-style: none; margin: 0; padding: 0; }
+      .guide-next li { display: flex; gap: 0.65rem; padding: 0.22rem 0; font-size: 0.92rem; align-items: baseline; }
+      .guide-next time { color: var(--teal); font-weight: 700; white-space: nowrap; font-size: 0.88rem; }
+      @media (prefers-color-scheme: light) { .guide-next time { color: #0f766e; } }
+      @media (max-width: 760px) { .guide-row { grid-template-columns: 1fr; gap: 0.8rem; } }
+
+      /* ---------- Player extras: channel surfing + captions ---------- */
+      .cc-btn {
+        flex: none;
+        background: rgba(255, 255, 255, 0.08); color: #f2f4f7;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em;
+        padding: 0.32rem 0.55rem; border-radius: 4px; min-height: 2rem;
+      }
+      .cc-btn.on { background: #f2f4f7; color: #10131a; }
+      .player-channels { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.1rem 0; }
+      .player-channels[hidden] { display: none; }
+      .player-channels button {
+        background: rgba(255, 255, 255, 0.08); color: #f2f4f7;
+        border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px;
+        min-height: 2.25rem; padding: 0.35rem 0.8rem; font-weight: 700; font-size: 0.88rem; flex: none;
+      }
+      .player-channels button:hover { background: rgba(255, 255, 255, 0.16); }
+      .player-channels span { flex: 1; text-align: center; color: #a7b0bf; font-size: 0.88rem; min-width: 0; }
+      .player-upnext { padding: 0.6rem 1.1rem 0; font-size: 0.88rem; color: #a7b0bf; line-height: 1.5; margin: 0; }
+
+      .presented-by {
+        position: absolute; top: 0.6rem; right: 0.6rem;
+        background: #f5c518; color: #1a1405;
+        font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+        padding: 0.26rem 0.55rem; border-radius: 999px;
+      }
+
+      .ad-breaks {
+        background: var(--bg-card);
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        font-size: 0.9rem;
+        color: var(--ink-dim);
+        line-height: 1.55;
+        margin: 0 0 0.9rem;
+      }
+      .ad-breaks strong { color: var(--ink); }
+      .ad-breaks a { color: var(--teal); font-weight: 700; }
+      @media (prefers-color-scheme: light) { .ad-breaks a { color: #0f766e; } }
+
+      .player-adline { padding: 0.75rem 1.1rem 0; font-size: 0.88rem; color: #a7b0bf; line-height: 1.5; margin: 0; }
+      .player-adline a { color: #7ee8dc; font-weight: 700; }
+
+      .plans-section { padding: 0 clamp(1rem, 4vw, 3rem); }
+      .plans-head h2 { margin: 0; font-size: clamp(1.15rem, 2.4vw, 1.45rem); font-weight: 700; letter-spacing: -0.01em; }
+      .plans-sub { color: var(--ink-dim); line-height: 1.6; margin: 0.5rem 0 0; max-width: 46rem; }
+      .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.4rem; }
+      .plan-card {
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.35rem 1.25rem 1.25rem;
+        display: flex; flex-direction: column;
+        position: relative;
+      }
+      .plan-card.popular { border-color: var(--accent); border-width: 2px; }
+      .plan-tag {
+        position: absolute; top: -0.72rem; left: 1.1rem;
+        background: var(--accent); color: #fff;
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+        padding: 0.28rem 0.6rem; border-radius: 999px;
+      }
+      .plan-name { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.35rem; }
+      .plan-price { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; line-height: 1; }
+      .plan-price span { font-size: 0.95rem; font-weight: 600; color: var(--ink-dim); letter-spacing: 0; }
+      .plan-card ul { margin: 1rem 0 1.25rem; padding: 0; list-style: none; }
+      .plan-card li { position: relative; padding: 0.32rem 0 0.32rem 1.45rem; color: var(--ink-dim); font-size: 0.93rem; line-height: 1.45; }
+      .plan-card li::before { content: "✓"; position: absolute; left: 0.1rem; color: var(--teal); font-weight: 800; }
+      .plan-card .btn { margin-top: auto; justify-content: center; width: 100%; }
+      .plans-notes { color: var(--ink-dim); font-size: 0.92rem; line-height: 1.65; margin: 1.1rem 0 0; max-width: 52rem; }
+      @media (max-width: 860px) { .plans-grid { grid-template-columns: 1fr; } }
+
+      .footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+      .footer-links a { color: var(--ink-dim); font-weight: 600; text-decoration: none; padding: 0.3rem 0; }
+      .footer-links a:hover, .footer-links a:focus-visible { color: var(--ink); text-decoration: underline; }
+      footer p { margin: 0 0 0.6rem; line-height: 1.55; max-width: 60rem; }
+
+      /* ---------- Legal sections ---------- */
+      .legal { padding: 0 clamp(1rem, 4vw, 3rem); margin-top: 3rem; }
+      .legal section { max-width: 60rem; padding-top: 1.6rem; margin-top: 1.6rem; border-top: 1px solid var(--line); }
+      .legal section:first-child { margin-top: 0; }
+      .legal h2 { margin: 0 0 0.5rem; font-size: clamp(1.15rem, 2.4vw, 1.4rem); font-weight: 700; letter-spacing: -0.01em; }
+      .legal h3 { margin: 1.1rem 0 0.3rem; font-size: 1rem; font-weight: 700; }
+      .legal p, .legal li { color: var(--ink-dim); line-height: 1.65; font-size: 0.95rem; }
+      .legal p { margin: 0 0 0.6rem; }
+      .legal ol, .legal ul { margin: 0.3rem 0 0.8rem; padding-left: 1.4rem; }
+      .legal li { margin-bottom: 0.3rem; }
+      .legal .draft-note {
+        display: inline-block;
+        border: 1px solid var(--line);
+        background: var(--bg-card);
+        color: var(--ink);
+        font-size: 0.82rem; font-weight: 700;
+        padding: 0.35rem 0.7rem; border-radius: 6px;
+        margin: 0 0 0.9rem;
+      }
+      .legal .open-item { color: var(--ink); font-weight: 700; }
+      nav { flex-wrap: wrap; }
+      @media (max-width: 900px) { nav a { padding: 0.45rem 0.45rem; font-size: 0.88rem; } }
+      @media (max-width: 640px) {
+        nav { display: none; }
+        .card { width: 196px; }
+        .hero { min-height: 60vh; }
+        .row-nav button { width: 2.25rem; height: 2.25rem; }
+        .format-strip { align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#live">Skip to shows</a>
+    <header>
+      <a class="logo" href="#">RotationTV</a>
+      <nav aria-label="Browse">
+        <a href="#live">Live</a>
+        <a href="#guide">Guide</a>
+        <a href="#movies">Movies</a>
+        <a href="#series">Series</a>
+        <a href="#reality">Reality TV</a>
+        <a href="#sports">Sports</a>
+        <a href="#westerns">Westerns</a>
+        <a href="#scifi">Sci-Fi</a>
+        <a href="#horror">Horror</a>
+        <a href="#originals">Originals</a>
+        <a href="#plans">Plans</a>
+      </nav>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Search movies, series, reality, sports…" aria-label="Search titles" />
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-kicker">Rotationtvnetwork LLC presents</p>
+        <h1>The Long Signal</h1>
+        <p class="lede">A crew picks up a transmission from a ship that vanished forty years ago. An original AI-generated cinematic series — every frame, voice and note created by AI, made only for RotationTV.</p>
+        <div class="hero-runtime"><span>Series</span><span>Every episode 10m 30s</span><span>10:30 format</span></div>
+        <div class="hero-actions">
+          <button class="btn btn-play" id="hero-play" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5z"/></svg>
+            Play
+          </button>
+          <button class="btn btn-info" id="hero-info" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.6" fill="currentColor"/></svg>
+            More info
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="format-strip" aria-label="Original AI-generated programming">
+      <div>
+        <strong>All original. All AI-generated.</strong>
+        <p>Every cinematic movie, show and graphic on RotationTV is an original AI-generated production, presented by Rotationtvnetwork LLC — created for this network and streaming nowhere else.</p>
+      </div>
+      <span class="runtime-pill">100% AI Originals</span>
+    </div>
+
+    <div class="format-strip" aria-label="Episode length">
+      <div>
+        <strong>The entire guide — now in 10:30</strong>
+        <p>Every movie, episode and series in this guide runs 10 minutes and 30-some seconds. Short, complete stories you can finish in one sitting — across movies, series, reality TV, sports, westerns, sci-fi and horror.</p>
+      </div>
+      <span class="runtime-pill">10m 30s · Every episode</span>
+    </div>
+
+    <div class="ad-bar" aria-label="How ads work on RotationTV">
+      <span class="ad-chip">Ads</span>
+      <p><strong>Watch free with ads</strong> — 1 minute of ads in every 10:30 episode. Go ad-free from $5.99 a month.</p>
+      <a class="ad-bar-link" href="#plans">See plans</a>
+    </div>
+
+    <main>
+      <!-- Live now -->
+      <section class="row-section" id="live" data-row>
+        <div class="row-head">
+          <h2>Live now</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Live now left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Live now right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="live" data-title="Rotation One" data-meta="News &amp; talk · 10m 30s episodes · TV-PG" data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-search="rotation one news talk live">
+            <span class="poster" style="--a:#b91c1c;--b:#450a0a"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Rotation One</span></span>
+            <span class="card-body" style="display:block">
+              <span class="c-title" style="display:block">Rotation One</span>
+              <span class="c-meta" style="display:block">News &amp; talk · 10m 30s episodes · TV-PG</span>
+              <span class="progress" style="display:block"><span style="width:62%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-label="Live progress"></span></span>
+              <span class="progress-label" style="display:flex"><span>Morning briefing</span><span>62%</span></span>
+            </span>
+          </button>
+          <button class="card" type="button" data-kind="live" data-title="Rotation Cinema" data-meta="Movies · 10m 30s · TV-14" data-stream="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" data-search="rotation cinema movies live">
+            <span class="poster" style="--a:#0f766e;--b:#042f2e"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Rotation Cinema</span></span>
+            <span class="card-body" style="display:block">
+              <span class="c-title" style="display:block">Rotation Cinema</span>
+              <span class="c-meta" style="display:block">Movies · Every title 10m 30s · TV-14</span>
+              <span class="progress" style="display:block"><span style="width:35%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" aria-label="Live progress"></span></span>
+              <span class="progress-label" style="display:flex"><span>Feature presentation</span><span>35%</span></span>
+            </span>
+          </button>
+          <button class="card" type="button" data-kind="live" data-title="Rotation Retro" data-meta="Classic TV · 10m 30s episodes · TV-PG" data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" data-search="rotation retro classic tv live">
+            <span class="poster" style="--a:#b45309;--b:#451a03"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Rotation Retro</span></span>
+            <span class="card-body" style="display:block">
+              <span class="c-title" style="display:block">Rotation Retro</span>
+              <span class="c-meta" style="display:block">Classic TV · 10m 30s episodes · TV-PG</span>
+              <span class="progress" style="display:block"><span style="width:78%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78" aria-label="Live progress"></span></span>
+              <span class="progress-label" style="display:flex"><span>Golden age hour</span><span>78%</span></span>
+            </span>
+          </button>
+          <button class="card" type="button" data-kind="live" data-title="Rotation Kids" data-meta="Cartoons · 10m 30s episodes · TV-Y" data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-search="rotation kids cartoons live">
+            <span class="poster" style="--a:#15803d;--b:#052e16"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-Y">TV-Y</span><span class="p-title">Rotation Kids</span></span>
+            <span class="card-body" style="display:block">
+              <span class="c-title" style="display:block">Rotation Kids</span>
+              <span class="c-meta" style="display:block">Cartoons · 10m 30s episodes · TV-Y</span>
+              <span class="progress" style="display:block"><span style="width:44%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44" aria-label="Live progress"></span></span>
+              <span class="progress-label" style="display:flex"><span>Toon block</span><span>44%</span></span>
+            </span>
+          </button>
+          <button class="card" type="button" data-kind="live" data-title="Rotation Sci-Fi" data-meta="Sci-fi · 10m 30s episodes · TV-14" data-stream="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" data-search="rotation sci-fi marathon live">
+            <span class="poster" style="--a:#155e75;--b:#082f3a"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Rotation Sci-Fi</span></span>
+            <span class="card-body" style="display:block">
+              <span class="c-title" style="display:block">Rotation Sci-Fi</span>
+              <span class="c-meta" style="display:block">Sci-fi marathon · 10m 30s episodes · TV-14</span>
+              <span class="progress" style="display:block"><span style="width:57%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="57" aria-label="Live progress"></span></span>
+              <span class="progress-label" style="display:flex"><span>Marathon block</span><span>57%</span></span>
+            </span>
+          </button>
+          <button class="card" type="button" data-kind="live" data-title="Rotation Docs" data-meta="Documentaries · 10m 30s episodes · TV-G" data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" data-search="rotation docs documentaries live">
+            <span class="poster" style="--a:#7c2d12;--b:#2a0e04"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Rotation Docs</span></span>
+            <span class="card-body" style="display:block">
+              <span class="c-title" style="display:block">Rotation Docs</span>
+              <span class="c-meta" style="display:block">Documentaries · 10m 30s episodes · TV-G</span>
+              <span class="progress" style="display:block"><span style="width:71%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="71" aria-label="Live progress"></span></span>
+              <span class="progress-label" style="display:flex"><span>Planet hour</span><span>71%</span></span>
+            </span>
+          </button>
+        </div>
+        <p class="live-note">Live channels include sponsor breaks on every plan.</p>
+      </section>
+
+      <!-- Program guide -->
+      <section class="row-section" id="guide" aria-labelledby="guide-title">
+        <div class="row-head">
+          <h2 id="guide-title">Program guide</h2>
+        </div>
+        <p class="guide-note">What's scheduled now and next on each channel, in your local time. The schedule runs in 10m 30s slots and loops through the day. Each channel plays its stream continuously — this guide shows the program scheduled for the current slot and what comes up after it.</p>
+        <div id="guide-rows"></div>
+      </section>
+
+      <!-- Originals -->
+      <section class="row-section" id="originals" data-row>
+        <div class="row-head">
+          <h2>RotationTV Originals — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Originals left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Originals right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="The Long Signal" data-meta="Sci-fi · 2026 · Episodes 10m 30s · TV-14" data-desc="A crew picks up a transmission from a ship that vanished forty years ago. An original AI-generated cinematic series — every frame, voice and note created by AI, presented by Rotationtvnetwork LLC." data-search="the long signal sci-fi 2026">
+            <span class="poster" style="--a:#0f766e;--b:#082f2e"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">The Long Signal</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Long Signal</span><span class="c-meta" style="display:block">Sci-fi · 2026 · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Deep Static" data-meta="Thriller · 2026 · Episodes 10m 30s · TV-MA" data-search="deep static thriller 2026">
+            <span class="poster" style="--a:#334155;--b:#0f172a"><span class="rating" aria-label="Rated TV-MA">TV-MA</span><span class="p-title">Deep Static</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Deep Static</span><span class="c-meta" style="display:block">Thriller · 2026 · Episodes 10m 30s · TV-MA</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Orbit Kitchen" data-meta="Reality TV · 2026 · Episodes 10m 30s · TV-PG" data-search="orbit kitchen reality 2026">
+            <span class="poster" style="--a:#c2410c;--b:#431407"><span class="presented-by">Presented by</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Orbit Kitchen</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Orbit Kitchen</span><span class="c-meta" style="display:block">Reality TV · 2026 · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Night Shift Radio" data-meta="Drama · 2025 · Episodes 10m 30s · TV-14" data-search="night shift radio drama 2025">
+            <span class="poster" style="--a:#1e40af;--b:#0a1633"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Night Shift Radio</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Night Shift Radio</span><span class="c-meta" style="display:block">Drama · 2025 · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Paper Moons" data-meta="Animation · 2025 · Episodes 10m 30s · TV-G" data-search="paper moons animation 2025">
+            <span class="poster" style="--a:#a16207;--b:#3a2a02"><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Paper Moons</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Paper Moons</span><span class="c-meta" style="display:block">Animation · 2025 · Episodes 10m 30s · TV-G</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Movies -->
+      <section class="row-section" id="movies" data-row>
+        <div class="row-head">
+          <h2>Movies — 10m 30s shorts</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Movies left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Movies right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="Last Light Express" data-meta="Action · Movie · 10m 30s · TV-14" data-search="last light express action">
+            <span class="poster" style="--a:#b91c1c;--b:#30060a"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Last Light Express</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Last Light Express</span><span class="c-meta" style="display:block">Action · Movie · 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="The Quiet Harbor" data-meta="Drama · Movie · 10m 30s · TV-PG" data-search="the quiet harbor drama">
+            <span class="poster" style="--a:#0369a1;--b:#082f42"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">The Quiet Harbor</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Quiet Harbor</span><span class="c-meta" style="display:block">Drama · Movie · 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Neon Parade" data-meta="Comedy · Movie · 10m 30s · TV-PG" data-search="neon parade comedy">
+            <span class="poster" style="--a:#db2777;--b:#3d0a22"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Neon Parade</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Neon Parade</span><span class="c-meta" style="display:block">Comedy · Movie · 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Dust &amp; Chrome" data-meta="Western · Movie · 10m 30s · TV-14" data-search="dust chrome western">
+            <span class="poster" style="--a:#92400e;--b:#2e1503"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Dust &amp; Chrome</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Dust &amp; Chrome</span><span class="c-meta" style="display:block">Western · Movie · 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Glass Orchard" data-meta="Mystery · Movie · 10m 30s · TV-14" data-search="glass orchard mystery">
+            <span class="poster" style="--a:#15803d;--b:#052e16"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Glass Orchard</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Glass Orchard</span><span class="c-meta" style="display:block">Mystery · Movie · 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Skyline Run" data-meta="Adventure · Movie · 10m 30s · TV-PG" data-search="skyline run adventure">
+            <span class="poster" style="--a:#0e7490;--b:#083344"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Skyline Run</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Skyline Run</span><span class="c-meta" style="display:block">Adventure · Movie · 10m 30s · TV-PG</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Series -->
+      <section class="row-section" id="series" data-row>
+        <div class="row-head">
+          <h2>Series — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Series left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Series right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="Harbor Lights" data-meta="Series · 3 seasons · Episodes 10m 30s · TV-PG" data-search="harbor lights series seasons">
+            <span class="poster" style="--a:#0f766e;--b:#04211d"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Harbor Lights</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Harbor Lights</span><span class="c-meta" style="display:block">Series · 3 seasons · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Second Draft" data-meta="Series · 2 seasons · Episodes 10m 30s · TV-PG" data-search="second draft series seasons">
+            <span class="poster" style="--a:#7c3aed;--b:#2a1052"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Second Draft</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Second Draft</span><span class="c-meta" style="display:block">Series · 2 seasons · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="The Switchboard" data-meta="Series · 1 season · Episodes 10m 30s · TV-14" data-search="the switchboard series season">
+            <span class="poster" style="--a:#b45309;--b:#33200a"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">The Switchboard</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Switchboard</span><span class="c-meta" style="display:block">Series · 1 season · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Wild Frequency" data-meta="Series · 4 seasons · Episodes 10m 30s · TV-14" data-search="wild frequency series seasons">
+            <span class="poster" style="--a:#be185d;--b:#33091d"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Wild Frequency</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Wild Frequency</span><span class="c-meta" style="display:block">Series · 4 seasons · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Backroads" data-meta="Series · 2 seasons · Episodes 10m 30s · TV-PG" data-search="backroads series seasons">
+            <span class="poster" style="--a:#4d7c0f;--b:#1a2e05"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Backroads</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Backroads</span><span class="c-meta" style="display:block">Series · 2 seasons · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- Reality TV — episodes 10m 30s -->
+      <section class="row-section" id="reality" data-row>
+        <div class="row-head">
+          <h2>Reality TV — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Reality TV — episodes 10m 30s left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Reality TV — episodes 10m 30s right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="Orbit Kitchen: Cook-Off" data-meta="Reality TV · Episodes 10m 30s · TV-PG" data-search="orbit kitchen cook-off reality tv 10m 30s">
+            <span class="poster" style="--a:#c2410c;--b:#431407"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Orbit Kitchen: Cook-Off</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Orbit Kitchen: Cook-Off</span><span class="c-meta" style="display:block">Reality TV · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Block Party Builders" data-meta="Reality TV · Episodes 10m 30s · TV-PG" data-search="block party builders reality tv 10m 30s">
+            <span class="poster" style="--a:#0f766e;--b:#042f2e"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Block Party Builders</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Block Party Builders</span><span class="c-meta" style="display:block">Reality TV · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Island Shift" data-meta="Reality TV · Episodes 10m 30s · TV-PG" data-search="island shift reality tv 10m 30s">
+            <span class="poster" style="--a:#0369a1;--b:#082f42"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Island Shift</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Island Shift</span><span class="c-meta" style="display:block">Reality TV · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Second Chance Stage" data-meta="Reality TV · Episodes 10m 30s · TV-PG" data-search="second chance stage reality tv singing 10m 30s">
+            <span class="poster" style="--a:#be185d;--b:#33091d"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Second Chance Stage</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Second Chance Stage</span><span class="c-meta" style="display:block">Reality TV · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Garage Gold Rush" data-meta="Reality TV · Episodes 10m 30s · TV-PG" data-search="garage gold rush reality tv 10m 30s">
+            <span class="poster" style="--a:#a16207;--b:#3a2a02"><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Garage Gold Rush</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Garage Gold Rush</span><span class="c-meta" style="display:block">Reality TV · Episodes 10m 30s · TV-PG</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sports — episodes 10m 30s -->
+      <section class="row-section" id="sports" data-row>
+        <div class="row-head">
+          <h2>Sports — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Sports — episodes 10m 30s left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Sports — episodes 10m 30s right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="Hoops in 10" data-meta="Sports · Episodes 10m 30s · TV-G" data-search="hoops in 10 sports basketball 10m 30s">
+            <span class="poster" style="--a:#b91c1c;--b:#30060a"><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Hoops in 10</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Hoops in 10</span><span class="c-meta" style="display:block">Sports · Episodes 10m 30s · TV-G</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Gridiron Breakdown" data-meta="Sports · Episodes 10m 30s · TV-G" data-search="gridiron breakdown sports football 10m 30s">
+            <span class="poster" style="--a:#15803d;--b:#052e16"><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Gridiron Breakdown</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Gridiron Breakdown</span><span class="c-meta" style="display:block">Sports · Episodes 10m 30s · TV-G</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Trackside" data-meta="Sports · Episodes 10m 30s · TV-G" data-search="trackside sports racing 10m 30s">
+            <span class="poster" style="--a:#1e40af;--b:#0a1633"><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Trackside</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Trackside</span><span class="c-meta" style="display:block">Sports · Episodes 10m 30s · TV-G</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Fight Night Recap" data-meta="Sports · Episodes 10m 30s · TV-G" data-search="fight night recap sports boxing 10m 30s">
+            <span class="poster" style="--a:#7c2d12;--b:#2a0e04"><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Fight Night Recap</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Fight Night Recap</span><span class="c-meta" style="display:block">Sports · Episodes 10m 30s · TV-G</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Friday Lights Live" data-meta="Sports · Episodes 10m 30s · TV-G" data-search="friday lights live sports highlights 10m 30s">
+            <span class="poster" style="--a:#0e7490;--b:#083344"><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Friday Lights Live</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Friday Lights Live</span><span class="c-meta" style="display:block">Sports · Episodes 10m 30s · TV-G</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Westerns — episodes 10m 30s -->
+      <section class="row-section" id="westerns" data-row>
+        <div class="row-head">
+          <h2>Westerns — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Westerns — episodes 10m 30s left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Westerns — episodes 10m 30s right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="High Noon Hollow" data-meta="Western · Episodes 10m 30s · TV-14" data-search="high noon hollow western 10m 30s">
+            <span class="poster" style="--a:#92400e;--b:#2e1503"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">High Noon Hollow</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">High Noon Hollow</span><span class="c-meta" style="display:block">Western · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Sagebrush Law" data-meta="Western · Episodes 10m 30s · TV-14" data-search="sagebrush law western 10m 30s">
+            <span class="poster" style="--a:#78350f;--b:#1c0e02"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Sagebrush Law</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Sagebrush Law</span><span class="c-meta" style="display:block">Western · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="The Last Posse" data-meta="Western · Episodes 10m 30s · TV-14" data-search="the last posse western 10m 30s">
+            <span class="poster" style="--a:#57534e;--b:#1c1917"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">The Last Posse</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Last Posse</span><span class="c-meta" style="display:block">Western · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Canyon Rose" data-meta="Western · Episodes 10m 30s · TV-14" data-search="canyon rose western 10m 30s">
+            <span class="poster" style="--a:#9a3412;--b:#2c1002"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Canyon Rose</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Canyon Rose</span><span class="c-meta" style="display:block">Western · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Iron Spur" data-meta="Western · Episodes 10m 30s · TV-14" data-search="iron spur western 10m 30s">
+            <span class="poster" style="--a:#713f12;--b:#201102"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Iron Spur</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Iron Spur</span><span class="c-meta" style="display:block">Western · Episodes 10m 30s · TV-14</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sci-Fi — episodes 10m 30s -->
+      <section class="row-section" id="scifi" data-row>
+        <div class="row-head">
+          <h2>Sci-Fi — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Sci-Fi — episodes 10m 30s left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Sci-Fi — episodes 10m 30s right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="Starfall Station" data-meta="Sci-Fi · Episodes 10m 30s · TV-14" data-search="starfall station sci-fi scifi 10m 30s">
+            <span class="poster" style="--a:#155e75;--b:#082f3a"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Starfall Station</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Starfall Station</span><span class="c-meta" style="display:block">Sci-Fi · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Echo Planet" data-meta="Sci-Fi · Episodes 10m 30s · TV-14" data-search="echo planet sci-fi scifi 10m 30s">
+            <span class="poster" style="--a:#0f766e;--b:#082f2e"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Echo Planet</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Echo Planet</span><span class="c-meta" style="display:block">Sci-Fi · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Neon Orbit" data-meta="Sci-Fi · Episodes 10m 30s · TV-14" data-search="neon orbit sci-fi scifi 10m 30s">
+            <span class="poster" style="--a:#1e40af;--b:#0a1633"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Neon Orbit</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Neon Orbit</span><span class="c-meta" style="display:block">Sci-Fi · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="The Vanishing Ship" data-meta="Sci-Fi · Episodes 10m 30s · TV-14" data-search="the vanishing ship sci-fi scifi 10m 30s">
+            <span class="poster" style="--a:#334155;--b:#0f172a"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">The Vanishing Ship</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Vanishing Ship</span><span class="c-meta" style="display:block">Sci-Fi · Episodes 10m 30s · TV-14</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Android Hollow" data-meta="Sci-Fi · Episodes 10m 30s · TV-14" data-search="android hollow sci-fi scifi 10m 30s">
+            <span class="poster" style="--a:#0e7490;--b:#083344"><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Android Hollow</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Android Hollow</span><span class="c-meta" style="display:block">Sci-Fi · Episodes 10m 30s · TV-14</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Horror — episodes 10m 30s -->
+      <section class="row-section" id="horror" data-row>
+        <div class="row-head">
+          <h2>Horror — episodes 10m 30s</h2>
+          <div class="row-nav">
+            <button type="button" data-scroll="-1" aria-label="Scroll Horror — episodes 10m 30s left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll Horror — episodes 10m 30s right">›</button>
+          </div>
+        </div>
+        <div class="scroller">
+          <button class="card" type="button" data-kind="title" data-title="The Hollow House" data-meta="Horror · Episodes 10m 30s · TV-MA" data-search="the hollow house horror 10m 30s">
+            <span class="poster" style="--a:#1c1917;--b:#000000"><span class="rating" aria-label="Rated TV-MA">TV-MA</span><span class="p-title">The Hollow House</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Hollow House</span><span class="c-meta" style="display:block">Horror · Episodes 10m 30s · TV-MA</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Midnight Static" data-meta="Horror · Episodes 10m 30s · TV-MA" data-search="midnight static horror 10m 30s">
+            <span class="poster" style="--a:#450a0a;--b:#0a0202"><span class="rating" aria-label="Rated TV-MA">TV-MA</span><span class="p-title">Midnight Static</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Midnight Static</span><span class="c-meta" style="display:block">Horror · Episodes 10m 30s · TV-MA</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Don't Answer" data-meta="Horror · Episodes 10m 30s · TV-MA" data-search="dont answer horror 10m 30s">
+            <span class="poster" style="--a:#3b0764;--b:#12021f"><span class="rating" aria-label="Rated TV-MA">TV-MA</span><span class="p-title">Don't Answer</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Don't Answer</span><span class="c-meta" style="display:block">Horror · Episodes 10m 30s · TV-MA</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="The Basement Tapes" data-meta="Horror · Episodes 10m 30s · TV-MA" data-search="the basement tapes horror 10m 30s">
+            <span class="poster" style="--a:#292524;--b:#0c0a09"><span class="rating" aria-label="Rated TV-MA">TV-MA</span><span class="p-title">The Basement Tapes</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">The Basement Tapes</span><span class="c-meta" style="display:block">Horror · Episodes 10m 30s · TV-MA</span></span>
+          </button>
+          <button class="card" type="button" data-kind="title" data-title="Graveyard Shift" data-meta="Horror · Episodes 10m 30s · TV-MA" data-search="graveyard shift horror 10m 30s">
+            <span class="poster" style="--a:#365314;--b:#0f1a02"><span class="rating" aria-label="Rated TV-MA">TV-MA</span><span class="p-title">Graveyard Shift</span></span>
+            <span class="card-body" style="display:block"><span class="c-title" style="display:block">Graveyard Shift</span><span class="c-meta" style="display:block">Horror · Episodes 10m 30s · TV-MA</span></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Plans -->
+      <section class="row-section plans-section" id="plans">
+        <div class="plans-head">
+          <h2>Plans — launch pricing</h2>
+          <p class="plans-sub">Every plan includes the full guide and the live channels. Paid plans remove ads from on-demand episodes; live channels keep sponsor breaks on every plan. Cancel anytime.</p>
+        </div>
+        <div class="plans-grid">
+          <article class="plan-card">
+            <h3 class="plan-name">Rotation Free</h3>
+            <p class="plan-price">$0<span>/mo</span></p>
+            <ul>
+              <li>Full guide + live channels</li>
+              <li>1 minute of ads per 10:30 episode</li>
+              <li>720p quality</li>
+              <li>Watch on 1 screen</li>
+            </ul>
+            <button class="btn btn-ghost plan-choose" type="button" data-plan="Rotation Free">Choose Free</button>
+          </article>
+          <article class="plan-card popular">
+            <span class="plan-tag">Most popular</span>
+            <h3 class="plan-name">Rotation Standard</h3>
+            <p class="plan-price">$5.99<span>/mo</span></p>
+            <ul>
+              <li>No ads on on-demand episodes</li>
+              <li>1080p quality</li>
+              <li>Watch on 2 screens</li>
+              <li>Downloads on 2 devices</li>
+              <li>7-day free trial</li>
+            </ul>
+            <button class="btn btn-accent plan-choose" type="button" data-plan="Rotation Standard">Choose Standard</button>
+          </article>
+          <article class="plan-card">
+            <h3 class="plan-name">Rotation Premium</h3>
+            <p class="plan-price">$9.99<span>/mo</span></p>
+            <ul>
+              <li>No ads on on-demand episodes</li>
+              <li>4K + HDR quality</li>
+              <li>Watch on 4 screens</li>
+              <li>Downloads on 6 devices</li>
+              <li>Early access to new episodes</li>
+            </ul>
+            <button class="btn btn-ghost plan-choose" type="button" data-plan="Rotation Premium">Choose Premium</button>
+          </article>
+        </div>
+        <p class="plans-notes">Add an extra member outside your household for $2.99/mo. Go annual and get 2 months free — Standard $59.90/yr, Premium $99.90/yr. Students get 50% off Standard ($2.99/mo) with verification. Every ad on RotationTV is labeled as an ad, and the Kids row carries no advertising at all.</p>
+      </section>
+
+      <p class="no-results" id="no-results">No titles match your search. Try a different name or genre.</p>
+
+      <!-- Legal -->
+      <div class="legal">
+        <section id="privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">Privacy Policy</h2>
+          <p class="draft-note">DRAFT — for attorney review. Not final legal text.</p>
+          <p>RotationTV is operated by Rotation TV Network LLC ("we", "us").</p>
+          <h3>What we collect: nothing</h3>
+          <p>This page has no accounts, no sign-in, and no forms that send us information. We do not use cookies, analytics, or tracking pixels, and we do not store watch history.</p>
+          <h3>What others may collect</h3>
+          <p>The video player library loads from a content delivery network (jsdelivr), and pressing play loads video from the stream's host. Those providers may see your IP address and browser information under their own privacy policies. We do not receive that information.</p>
+          <h3>Children</h3>
+          <p>We do not collect personal information from children. The Kids row contains programming for children; it carries no advertising and no tracking.</p>
+          <h3>Your video history</h3>
+          <p>We do not record, store, or share what you watch.</p>
+          <h3>AI-generated content</h3>
+          <p>All movies, shows and graphics presented on RotationTV are original AI-generated cinematic productions of Rotationtvnetwork LLC — the pictures, voices, music and artwork are created with AI. Sample titles on this preview page are AI-generated samples of that programming.</p>
+          <h3>Changes</h3>
+          <p>If we ever start collecting information (for example, if sign-in or subscriptions are added), this policy will be updated before that collection begins, and the update will be posted here.</p>
+          <h3>Contact</h3>
+          <p>Questions about this policy: <span class="open-item">[CONTACT EMAIL — to be added before launch]</span>.</p>
+          <p>Effective date: <span class="open-item">[DATE — to be added before launch]</span>.</p>
+        </section>
+
+        <section id="terms" aria-labelledby="terms-title">
+          <h2 id="terms-title">Terms of Service</h2>
+          <p class="draft-note">DRAFT — for attorney review. Not final legal text.</p>
+          <h3>The service</h3>
+          <p>RotationTV is a streaming preview page operated by Rotation TV Network LLC. Titles, descriptions, artwork, and runtimes shown here are samples for design preview and will change.</p>
+          <h3>Your use</h3>
+          <p>You may browse and play the streams shown here for personal, non-commercial viewing. You may not copy, redistribute, or publicly perform any title unless its license allows it.</p>
+          <h3>Streams you paste</h3>
+          <p>You may paste a stream address to test playback. Only play streams you have the right to watch. Streams you paste play directly from the address you enter; we do not host them, and we are not responsible for their content.</p>
+          <h3>Our content</h3>
+          <p>RotationTV originals, artwork, and the RotationTV name and logo belong to Rotation TV Network LLC or its licensors. The two test films on this page ("Sintel" and "Tears of Steel") belong to the Blender Foundation and are used under Creative Commons Attribution 3.0, with credit shown in the footer.</p>
+          <h3>Advertising</h3>
+          <p>The service may be supported by advertising. Ads are always labeled "Advertisement" or "Sponsored" and are separate from programming. We show no advertising in kids' programming.</p>
+          <h3>Availability</h3>
+          <p>The service is provided "as is" without warranties. Streams may be unavailable or change without notice.</p>
+          <h3>Liability</h3>
+          <p>To the fullest extent allowed by law, our liability for any claim related to this service is limited to <span class="open-item">[AMOUNT — attorney to set]</span>.</p>
+          <h3>Changes</h3>
+          <p>We may update these terms; the current version is always posted here.</p>
+          <h3>Governing law</h3>
+          <p><span class="open-item">[STATE — attorney to confirm; company is a Georgia LLC]</span>.</p>
+          <h3>Contact</h3>
+          <p><span class="open-item">[CONTACT EMAIL — to be added before launch]</span>.</p>
+        </section>
+
+        <section id="dmca" aria-labelledby="dmca-title">
+          <h2 id="dmca-title">DMCA Notice and Takedown</h2>
+          <p class="draft-note">DRAFT — for attorney review. Not final legal text.</p>
+          <h3>Designated agent</h3>
+          <p><span class="open-item">[AGENT NAME]</span>, <span class="open-item">[EMAIL]</span>, <span class="open-item">[MAILING ADDRESS]</span>. This agent must also be registered with the U.S. Copyright Office before launch — registration is a separate step, not done by posting this page.</p>
+          <h3>To report infringement</h3>
+          <p>Send a notice containing:</p>
+          <ol>
+            <li>Your signature (physical or electronic).</li>
+            <li>Identification of the copyrighted work you claim was infringed.</li>
+            <li>Identification of the material you claim is infringing and where it appears.</li>
+            <li>Your contact information.</li>
+            <li>A statement that you have a good-faith belief the use is not authorized by the owner, its agent, or the law.</li>
+            <li>A statement, under penalty of perjury, that the information in your notice is accurate and that you are authorized to act for the owner.</li>
+          </ol>
+          <h3>What we do</h3>
+          <p>On a valid notice we act expeditiously to remove or disable access to the material. We will notify the person who posted it where we have contact information for them.</p>
+          <h3>Counter-notices</h3>
+          <p>If your material was removed and you believe the removal was a mistake, you may send a counter-notice with your signature, identification of the removed material, a statement under penalty of perjury that you have a good-faith belief it was removed by mistake, and your consent to the jurisdiction of the federal court in <span class="open-item">[DISTRICT — attorney to confirm]</span>. We restore the material 10–14 business days after receiving a valid counter-notice unless the complainant tells us they have filed suit.</p>
+          <h3>Repeat infringers</h3>
+          <p>We reasonably implement a policy of terminating, in appropriate circumstances, accounts or access of repeat infringers. (No accounts exist today; this policy applies when accounts or uploads exist.)</p>
+          <h3>Misrepresentation warning</h3>
+          <p>Knowingly making a false claim in a DMCA notice or counter-notice can make you liable for damages, including costs and attorneys' fees, under 17 U.S.C. § 512(f).</p>
+        </section>
+
+        <section id="accessibility" aria-labelledby="accessibility-title">
+          <h2 id="accessibility-title">Accessibility</h2>
+          <p class="draft-note">DRAFT — short statement, not legal text.</p>
+          <p>We aim to make RotationTV usable by everyone, including people using screen readers, keyboards, and other assistive technology. Videos carry captions where a caption file is available, and we are working to caption all programming. If you cannot use any part of this page, tell us at <span class="open-item">[CONTACT EMAIL — to be added before launch]</span> and we will help.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <nav class="footer-links" aria-label="Legal">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#dmca">DMCA</a>
+        <a href="#accessibility">Accessibility</a>
+        <a href="#privacy">Contact</a>
+      </nav>
+      <p>© 2026 Rotationtvnetwork LLC. Sample titles for design preview. Ratings shown are sample ratings for design preview; real ratings are assigned when titles are licensed.</p>
+      <p>RotationTV is supported in part by advertising. Ads are always labeled "Advertisement" and are separate from our shows and movies. We show no advertising in kids' programming.</p>
+      <p>All movies, shows and graphics on RotationTV are original AI-generated cinematic productions, presented by Rotationtvnetwork LLC.</p>
+      <p>Titles, streams, prices and ads on this page are managed by RotationTV Network. Only the owner updates media content.</p>
+      <p class="attribution">Test streams: "Sintel" © Blender Foundation | sintel.org and "Tears of Steel" (CC) Blender Foundation | mango.blender.org, both under Creative Commons Attribution 3.0. The Mux stream is a public test stream for playback testing only.</p>
+    </footer>
+
+    <!-- Detail popup -->
+    <div class="overlay" id="detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="modal">
+        <div class="modal-banner" id="detail-banner"><h3 id="detail-title"></h3></div>
+        <div class="modal-body">
+          <p class="modal-meta" id="detail-meta"></p>
+          <p class="modal-desc" id="detail-desc"></p>
+          <p class="ad-breaks"><strong>Ad breaks</strong> — on the free plan: pre-roll 15s · mid-roll 30s at 5:15 · post-roll 15s, 1 minute total. Ad-free on Rotation Standard and Premium. <a href="#plans" data-goto-plans>See plans</a></p>
+          <div class="episode-list" aria-label="Episodes">
+            <h4>Episodes — every episode 10m 30s</h4>
+            <div class="ep-row"><span>1 · Opening chapter</span><span>10m 30s</span></div>
+            <div class="ep-row"><span>2 · The turn</span><span>10m 34s</span></div>
+            <div class="ep-row"><span>3 · No way back</span><span>10m 31s</span></div>
+            <div class="ep-row"><span>4 · The reveal</span><span>10m 37s</span></div>
+            <div class="ep-row"><span>5 · Cliffhanger</span><span>10m 33s</span></div>
+            <div class="ep-row"><span>6 · Finale</span><span>10m 30s</span></div>
+          </div>
+          <p class="stream-note">No stream is connected to this title yet. Paste a .m3u8 URL below to test playback — or just press Watch now to play the public test stream.</p>
+          <p class="stream-note">Only play streams you have the right to watch. Streams you paste play directly from the address you enter — RotationTV does not host them. If a stream infringes your copyright, report it through our <a href="#dmca" data-goto-dmca>DMCA page</a>.</p>
+          <input class="stream-input" id="stream-url" type="url" inputmode="url" placeholder="Paste a .m3u8 stream URL to test" aria-label="Paste a .m3u8 stream URL to test" />
+          <div class="modal-actions">
+            <button class="btn btn-accent" id="detail-watch" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5z"/></svg>
+              Watch now
+            </button>
+            <button class="btn btn-ghost" id="detail-close" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player -->
+    <div class="overlay" id="player-overlay" role="dialog" aria-modal="true" aria-labelledby="player-title">
+      <div class="modal player-modal">
+        <div class="player-head">
+          <h3 id="player-title"></h3>
+          <span class="player-live" id="player-live" hidden>LIVE</span>
+          <button class="cc-btn" id="player-cc" type="button" aria-pressed="false" aria-label="Toggle captions">CC</button>
+          <button class="player-close" id="player-close" type="button" aria-label="Close player">✕</button>
+        </div>
+        <div class="player-frame">
+          <video id="player-video" controls playsinline aria-label="Video player"></video>
+        </div>
+        <div class="player-channels" id="player-channels" hidden>
+          <button type="button" id="chan-prev">‹ Prev channel</button>
+          <span id="chan-name"></span>
+          <button type="button" id="chan-next">Next channel ›</button>
+        </div>
+        <p class="player-upnext" id="player-upnext" hidden></p>
+        <p class="player-adline">Ad breaks: 0:00 · 5:15 · 10:15 — 1 minute total on the free plan. <a href="#plans" id="player-plans-link">Go ad-free</a></p>
+        <p class="player-status" id="player-status">Loading stream…</p>
+      </div>
+    </div>
+
+    <!-- Sign-up note -->
+    <div class="overlay" id="signup-overlay" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <div class="modal">
+        <div class="modal-body" style="padding-top:1.4rem">
+          <h3 id="signup-title" style="margin:0 0 0.6rem;font-size:1.35rem;font-weight:800">Sign-up opens at launch</h3>
+          <p class="modal-desc">Sign-up opens at launch — no payment is taken on this preview page. Prices shown are launch pricing, set by RotationTV Network.</p>
+          <div class="modal-actions">
+            <button class="btn btn-accent" id="signup-close" type="button">Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DEFAULT_STREAM = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+        var SAMPLE_DESC = "A sample description for this title. Replace it with your real synopsis, cast and rating.";
+
+        var detailOverlay = document.getElementById("detail-overlay");
+        var detailBanner = document.getElementById("detail-banner");
+        var detailTitle = document.getElementById("detail-title");
+        var detailMeta = document.getElementById("detail-meta");
+        var detailDesc = document.getElementById("detail-desc");
+        var streamInput = document.getElementById("stream-url");
+        var currentTitle = "";
+
+        var playerOverlay = document.getElementById("player-overlay");
+        var playerTitle = document.getElementById("player-title");
+        var playerLive = document.getElementById("player-live");
+        var playerStatus = document.getElementById("player-status");
+        var video = document.getElementById("player-video");
+        var hls = null;
+        var currentUrl = "";
+        var currentLive = false;
+        var currentChannel = -1;
+        var captionsOn = false;
+
+        function setStatus(text, isError, src) {
+          playerStatus.classList.toggle("error", !!isError);
+          playerStatus.innerHTML = "";
+          playerStatus.appendChild(document.createTextNode(text));
+          if (src) {
+            var br = document.createElement("br");
+            var span = document.createElement("span");
+            span.className = "src";
+            span.textContent = src;
+            playerStatus.appendChild(br);
+            playerStatus.appendChild(span);
+          }
+        }
+
+        function destroyHls() {
+          if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+          stopPreload();
+          video.removeAttribute("src");
+          try { video.load(); } catch (e) {}
+        }
+
+        function openPlayer(title, url, isLive, channelIndex) {
+          var wasOpen = playerOverlay.classList.contains("open");
+          var trigger = detailOverlay.classList.contains("open") ? lastTrigger : document.activeElement;
+          closeDetail();
+          playerTitle.textContent = title;
+          playerLive.hidden = !isLive;
+          playerOverlay.classList.add("open");
+          if (!wasOpen) engageFocus(playerOverlay, trigger);
+          document.body.style.overflow = "hidden";
+          currentUrl = url;
+          currentLive = !!isLive;
+          currentChannel = (typeof channelIndex === "number") ? channelIndex : -1;
+          captionsOn = false;
+          updateCcButton();
+          updateChannelBar();
+          destroyHls();
+          setStatus("Loading stream…", false, url);
+
+          function tryPlay() {
+            var p = video.play();
+            if (p && p.catch) {
+              p.catch(function () {
+                setStatus("Stream loaded — press play on the video to start.", false, url);
+              });
+            }
+          }
+
+          if (window.Hls && Hls.isSupported()) {
+            /* Low-latency mode: takes effect when the origin serves LL-HLS
+               (partial segments); harmless on regular streams. */
+            hls = new Hls({
+              enableWorker: true,
+              lowLatencyMode: true,
+              backBufferLength: 90,
+              liveSyncDurationCount: 3,
+              maxLiveSyncPlaybackRate: 1.5
+            });
+            hls.loadSource(url);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+              setStatus(isLive ? "Live — playing now." : "Playing now.", false, url);
+              refreshCaptions();
+              if (isLive) startPreloadNext();
+              tryPlay();
+            });
+            hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, function () { refreshCaptions(); });
+            hls.on(Hls.Events.ERROR, function (event, data) {
+              if (!data || !data.fatal) return;
+              if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                setStatus("The stream could not be reached. Check the URL and your connection, then try again.", true, url);
+                try { hls.startLoad(); } catch (e) {}
+              } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                setStatus("Playback hit a media error — recovering…", true, url);
+                try { hls.recoverMediaError(); } catch (e) {}
+              } else {
+                setStatus("This stream could not be played in this browser.", true, url);
+                destroyHls();
+              }
+            });
+          } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.src = url;
+            video.addEventListener("loadedmetadata", function onMeta() {
+              video.removeEventListener("loadedmetadata", onMeta);
+              setStatus(isLive ? "Live — playing now." : "Playing now.", false, url);
+              refreshCaptions();
+              tryPlay();
+            });
+            video.addEventListener("error", function onErr() {
+              video.removeEventListener("error", onErr);
+              setStatus("The stream could not be reached. Check the URL and your connection, then try again.", true, url);
+            });
+          } else {
+            setStatus("This browser does not support HLS playback.", true, url);
+          }
+        }
+
+        function closePlayer() {
+          playerOverlay.classList.remove("open");
+          document.body.style.overflow = "";
+          try { video.pause(); } catch (e) {}
+          destroyHls();
+          releaseFocus();
+        }
+
+        function openDetail(card) {
+          currentTitle = card.getAttribute("data-title") || "";
+          detailTitle.textContent = currentTitle;
+          detailMeta.textContent = card.getAttribute("data-meta") || "";
+          detailDesc.textContent = card.getAttribute("data-desc") || SAMPLE_DESC;
+          var poster = card.querySelector(".poster");
+          if (poster) {
+            detailBanner.style.setProperty("--a", poster.style.getPropertyValue("--a"));
+            detailBanner.style.setProperty("--b", poster.style.getPropertyValue("--b"));
+          }
+          streamInput.value = "";
+          detailOverlay.classList.add("open");
+          document.body.style.overflow = "hidden";
+          engageFocus(detailOverlay, card);
+        }
+
+        function closeDetail() {
+          var wasOpen = detailOverlay.classList.contains("open");
+          detailOverlay.classList.remove("open");
+          if (!playerOverlay.classList.contains("open")) document.body.style.overflow = "";
+          if (wasOpen && !playerOverlay.classList.contains("open")) releaseFocus();
+        }
+
+        /* Card clicks: live channels go straight to the player, titles open the popup. */
+        var cards = document.querySelectorAll(".card");
+        Array.prototype.forEach.call(cards, function (card) {
+          card.addEventListener("click", function () {
+            if (card.getAttribute("data-kind") === "live") {
+              openPlayer(card.getAttribute("data-title"), card.getAttribute("data-stream") || DEFAULT_STREAM, true, liveIndexOf(card));
+            } else {
+              openDetail(card);
+            }
+          });
+        });
+
+        /* Hero */
+        var longSignalCard = document.querySelector('[data-title="The Long Signal"]');
+        document.getElementById("hero-play").addEventListener("click", function () {
+          openPlayer("The Long Signal", DEFAULT_STREAM, false);
+        });
+        document.getElementById("hero-info").addEventListener("click", function () {
+          if (longSignalCard) openDetail(longSignalCard);
+        });
+
+        /* Detail popup actions */
+        document.getElementById("detail-watch").addEventListener("click", function () {
+          var url = streamInput.value.trim();
+          if (url && url.indexOf(".m3u8") === -1 && url.indexOf("http") !== 0) {
+            streamInput.focus();
+            streamInput.setAttribute("placeholder", "That doesn't look like a stream URL — paste a .m3u8 link");
+            return;
+          }
+          openPlayer(currentTitle, url || DEFAULT_STREAM, false);
+        });
+        document.getElementById("detail-close").addEventListener("click", closeDetail);
+        detailOverlay.addEventListener("click", function (e) { if (e.target === detailOverlay) closeDetail(); });
+
+        /* Player actions */
+        document.getElementById("player-close").addEventListener("click", closePlayer);
+        playerOverlay.addEventListener("click", function (e) { if (e.target === playerOverlay) closePlayer(); });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            if (playerOverlay.classList.contains("open")) closePlayer();
+            else if (signupOverlay.classList.contains("open")) closeSignup();
+            else if (detailOverlay.classList.contains("open")) closeDetail();
+            return;
+          }
+          if (e.key === "Tab") trapTab(e);
+        });
+
+        /* Focus trap: keep Tab inside the open dialog; focus returns to the opener on close. */
+        var lastTrigger = null;
+        function focusables(root) {
+          return Array.prototype.filter.call(
+            root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), video, [tabindex]:not([tabindex="-1"])'),
+            function (el) { return el.offsetParent !== null || el === document.activeElement; }
+          );
+        }
+        function engageFocus(overlay, trigger) {
+          lastTrigger = trigger || document.activeElement;
+          var items = focusables(overlay);
+          if (items.length) items[0].focus();
+        }
+        function releaseFocus() {
+          if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus();
+          lastTrigger = null;
+        }
+        function trapTab(e) {
+          var open = document.querySelector(".overlay.open");
+          if (!open) return;
+          var items = focusables(open);
+          if (!items.length) return;
+          var first = items[0];
+          var last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+
+        /* ---------- Channel schedule, program guide, surfing, captions ----------
+           Each channel plays its stream continuously; the guide is a schedule,
+           not the player. It lists the program scheduled for the current
+           10m 30s slot and the ones that follow, looping through the day.
+           The guide rows, the Live-row progress bars and the player's
+           on-now / up-next line all read from this one schedule, computed
+           from the viewer's local clock — nothing is stored or sent anywhere. */
+        var SLOT_SECONDS = 630; /* 10m 30s */
+        var LINEUPS = {
+          "Rotation One": ["Morning briefing", "The Switchboard", "Night Shift Radio", "Second Draft", "Harbor Lights", "Wild Frequency"],
+          "Rotation Cinema": ["Last Light Express", "The Quiet Harbor", "Neon Parade", "Dust & Chrome", "Glass Orchard", "Skyline Run"],
+          "Rotation Retro": ["Harbor Lights", "Backroads", "The Switchboard", "Paper Moons", "Night Shift Radio", "Second Draft"],
+          "Rotation Kids": ["Paper Moons", "Hoops in 10", "Skyline Run", "Neon Parade", "Trackside", "Paper Moons"],
+          "Rotation Sci-Fi": ["The Long Signal", "Starfall Station", "Echo Planet", "Neon Orbit", "The Vanishing Ship", "Android Hollow", "Deep Static"],
+          "Rotation Docs": ["The Quiet Harbor", "Glass Orchard", "Backroads", "Trackside", "Gridiron Breakdown", "Harbor Lights"]
+        };
+        var liveCardList = Array.prototype.slice.call(document.querySelectorAll("#live .card"));
+        var channels = liveCardList.map(function (card, i) {
+          var name = card.getAttribute("data-title") || "";
+          var meta = card.getAttribute("data-meta") || "";
+          return {
+            title: name,
+            url: card.getAttribute("data-stream") || DEFAULT_STREAM,
+            genre: meta.split("·")[0].trim(),
+            lineup: LINEUPS[name] || [name],
+            offset: i * 2,
+            card: card
+          };
+        });
+        function liveIndexOf(card) { return liveCardList.indexOf(card); }
+
+        function slotInfo(ch, when) {
+          var midnight = new Date(when.getFullYear(), when.getMonth(), when.getDate());
+          var secs = (when - midnight) / 1000;
+          var slot = Math.floor(secs / SLOT_SECONDS);
+          var len = ch.lineup.length;
+          var idx = (((slot + ch.offset) % len) + len) % len;
+          var start = new Date(midnight.getTime() + slot * SLOT_SECONDS * 1000);
+          var next = [];
+          for (var k = 1; k <= 3; k++) {
+            next.push({ name: ch.lineup[(idx + k) % len], start: new Date(start.getTime() + k * SLOT_SECONDS * 1000) });
+          }
+          return {
+            name: ch.lineup[idx],
+            start: start,
+            end: new Date(start.getTime() + SLOT_SECONDS * 1000),
+            progress: (secs - slot * SLOT_SECONDS) / SLOT_SECONDS,
+            next: next
+          };
+        }
+        function fmtTime(d) { return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+
+        /* Live-row cards: progress through the current schedule slot + the program scheduled for it. */
+        function updateLiveCards(now) {
+          channels.forEach(function (ch) {
+            var info = slotInfo(ch, now);
+            var pct = Math.round(info.progress * 100);
+            var bar = ch.card.querySelector(".progress > span");
+            if (bar) { bar.style.width = pct + "%"; bar.setAttribute("aria-valuenow", String(pct)); }
+            var labels = ch.card.querySelectorAll(".progress-label > span");
+            if (labels.length === 2) { labels[0].textContent = info.name; labels[1].textContent = pct + "%"; }
+          });
+        }
+
+        /* Program guide rows. */
+        var guideViews = [];
+        (function buildGuide() {
+          var host = document.getElementById("guide-rows");
+          if (!host) return;
+          channels.forEach(function (ch, i) {
+            var row = document.createElement("div");
+            row.className = "guide-row";
+
+            var chan = document.createElement("div");
+            chan.className = "guide-chan";
+            var strong = document.createElement("strong");
+            strong.textContent = ch.title;
+            var genre = document.createElement("span");
+            genre.className = "g-genre";
+            genre.textContent = ch.genre;
+            var watch = document.createElement("button");
+            watch.type = "button";
+            watch.className = "btn btn-ghost guide-watch";
+            watch.textContent = "Watch";
+            watch.setAttribute("aria-label", "Watch " + ch.title);
+            watch.addEventListener("click", function () { openPlayer(ch.title, ch.url, true, i); });
+            chan.appendChild(strong); chan.appendChild(genre); chan.appendChild(watch);
+
+            var nowBox = document.createElement("div");
+            nowBox.className = "guide-now";
+            var nowLabel = document.createElement("span");
+            nowLabel.className = "guide-label";
+            nowLabel.textContent = "On now";
+            var nowName = document.createElement("span");
+            nowName.className = "g-name";
+            var nowTime = document.createElement("span");
+            nowTime.className = "guide-time";
+            var prog = document.createElement("div");
+            prog.className = "progress";
+            var progBar = document.createElement("span");
+            progBar.setAttribute("role", "progressbar");
+            progBar.setAttribute("aria-valuemin", "0");
+            progBar.setAttribute("aria-valuemax", "100");
+            progBar.setAttribute("aria-label", "Program progress on " + ch.title);
+            prog.appendChild(progBar);
+            nowBox.appendChild(nowLabel); nowBox.appendChild(nowName); nowBox.appendChild(nowTime); nowBox.appendChild(prog);
+
+            var nextBox = document.createElement("div");
+            nextBox.className = "guide-next";
+            var nextLabel = document.createElement("span");
+            nextLabel.className = "guide-label";
+            nextLabel.textContent = "Up next";
+            var ul = document.createElement("ul");
+            var items = [];
+            for (var k = 0; k < 3; k++) {
+              var li = document.createElement("li");
+              var t = document.createElement("time");
+              var n = document.createElement("span");
+              li.appendChild(t); li.appendChild(n);
+              ul.appendChild(li);
+              items.push({ time: t, name: n });
+            }
+            nextBox.appendChild(nextLabel); nextBox.appendChild(ul);
+
+            row.appendChild(chan); row.appendChild(nowBox); row.appendChild(nextBox);
+            host.appendChild(row);
+            guideViews.push({ ch: ch, name: nowName, time: nowTime, bar: progBar, items: items });
+          });
+        })();
+
+        function updateGuide(now) {
+          guideViews.forEach(function (v) {
+            var info = slotInfo(v.ch, now);
+            v.name.textContent = info.name;
+            v.time.textContent = fmtTime(info.start) + " – " + fmtTime(info.end);
+            var pct = Math.round(info.progress * 100);
+            v.bar.style.width = pct + "%";
+            v.bar.setAttribute("aria-valuenow", String(pct));
+            v.items.forEach(function (item, k) {
+              item.time.textContent = fmtTime(info.next[k].start);
+              item.name.textContent = info.next[k].name;
+            });
+          });
+        }
+
+        /* Player: channel bar + up-next line, fed by the same schedule. */
+        var playerChannelsEl = document.getElementById("player-channels");
+        var chanNameEl = document.getElementById("chan-name");
+        var upNextEl = document.getElementById("player-upnext");
+        function updateChannelBar() {
+          var isCh = currentLive && currentChannel >= 0 && channels.length > 0;
+          playerChannelsEl.hidden = !isCh;
+          if (isCh) chanNameEl.textContent = channels[currentChannel].title + " · Channel " + (currentChannel + 1) + " of " + channels.length;
+          updateUpNext();
+        }
+        function updateUpNext() {
+          if (!(currentLive && currentChannel >= 0 && channels.length > 0)) { upNextEl.hidden = true; return; }
+          var info = slotInfo(channels[currentChannel], new Date());
+          upNextEl.hidden = false;
+          upNextEl.textContent = "Guide — on now: " + info.name + " · up next: " + info.next[0].name + " at " + fmtTime(info.next[0].start);
+        }
+        function surf(step) {
+          if (currentChannel < 0 || channels.length < 2) return;
+          var idx = (currentChannel + step + channels.length) % channels.length;
+          openPlayer(channels[idx].title, channels[idx].url, true, idx);
+        }
+        document.getElementById("chan-prev").addEventListener("click", function () { surf(-1); });
+        document.getElementById("chan-next").addEventListener("click", function () { surf(1); });
+
+        /* Preload the next channel's manifest on a hidden element so
+           switching channels starts from a warm cache. */
+        var preloadVideo = document.createElement("video");
+        preloadVideo.muted = true;
+        preloadVideo.playsInline = true;
+        preloadVideo.style.display = "none";
+        preloadVideo.setAttribute("aria-hidden", "true");
+        preloadVideo.tabIndex = -1;
+        document.querySelector(".player-frame").appendChild(preloadVideo);
+        var preloadHls = null;
+        function stopPreload() {
+          if (preloadHls) { try { preloadHls.destroy(); } catch (e) {} preloadHls = null; }
+          preloadVideo.removeAttribute("src");
+          try { preloadVideo.load(); } catch (e) {}
+        }
+        function startPreload(url) {
+          stopPreload();
+          if (!(window.Hls && Hls.isSupported())) return;
+          preloadHls = new Hls({ enableWorker: true, lowLatencyMode: true });
+          preloadHls.loadSource(url);
+          preloadHls.attachMedia(preloadVideo);
+        }
+        function startPreloadNext() {
+          if (currentChannel < 0 || channels.length < 2) return;
+          var nxt = channels[(currentChannel + 1) % channels.length];
+          if (nxt.url !== currentUrl) startPreload(nxt.url);
+        }
+
+        /* Captions: uses the caption/subtitle tracks the stream itself
+           provides (via hls.js, or the browser's native HLS). */
+        var ccBtn = document.getElementById("player-cc");
+        function captionTrackCount() {
+          var n = 0, i;
+          if (hls && hls.subtitleTracks) n = hls.subtitleTracks.length;
+          if (!n && video.textTracks) {
+            for (i = 0; i < video.textTracks.length; i++) {
+              if (video.textTracks[i].kind === "captions" || video.textTracks[i].kind === "subtitles") n++;
+            }
+          }
+          return n;
+        }
+        function updateCcButton() {
+          ccBtn.setAttribute("aria-pressed", captionsOn ? "true" : "false");
+          ccBtn.classList.toggle("on", captionsOn);
+        }
+        function refreshCaptions() { updateCcButton(); }
+        ccBtn.addEventListener("click", function () {
+          if (!captionTrackCount()) {
+            setStatus("This stream doesn't include captions.", false, currentUrl);
+            return;
+          }
+          captionsOn = !captionsOn;
+          var i;
+          if (hls && hls.subtitleTracks && hls.subtitleTracks.length) {
+            hls.subtitleTrack = captionsOn ? 0 : -1;
+          } else if (video.textTracks) {
+            for (i = 0; i < video.textTracks.length; i++) {
+              if (video.textTracks[i].kind === "captions" || video.textTracks[i].kind === "subtitles") {
+                video.textTracks[i].mode = captionsOn ? "showing" : "hidden";
+              }
+            }
+          }
+          updateCcButton();
+          setStatus(captionsOn ? "Captions on." : "Captions off.", false, currentUrl);
+        });
+
+        /* One clock for the guide, the Live row and the player. */
+        function refreshSchedule() {
+          var now = new Date();
+          updateLiveCards(now);
+          updateGuide(now);
+          if (playerOverlay.classList.contains("open")) updateUpNext();
+        }
+        refreshSchedule();
+        setInterval(refreshSchedule, 30000);
+
+        /* Row arrow scrolling */
+        Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function (btn) {
+          btn.addEventListener("click", function () {
+            var section = btn.closest("[data-row]");
+            var scroller = section ? section.querySelector(".scroller") : null;
+            if (!scroller) return;
+            var dir = parseInt(btn.getAttribute("data-scroll"), 10) || 1;
+            scroller.scrollBy({ left: dir * Math.max(320, scroller.clientWidth * 0.8), behavior: "smooth" });
+          });
+        });
+
+        /* Search filter */
+        var searchInput = document.getElementById("search");
+        var noResults = document.getElementById("no-results");
+        var rows = document.querySelectorAll("[data-row]");
+        searchInput.addEventListener("input", function () {
+          var q = searchInput.value.trim().toLowerCase();
+          var anyVisible = false;
+          Array.prototype.forEach.call(rows, function (row) {
+            var rowVisible = false;
+            Array.prototype.forEach.call(row.querySelectorAll(".card"), function (card) {
+              var hay = (card.getAttribute("data-search") || card.textContent).toLowerCase();
+              var show = !q || hay.indexOf(q) !== -1;
+              card.style.display = show ? "" : "none";
+              if (show) { rowVisible = true; anyVisible = true; }
+            });
+            row.style.display = rowVisible ? "" : "none";
+          });
+          noResults.style.display = anyVisible ? "none" : "block";
+        });
+
+        /* Plans: buttons open the launch note — no checkout on this page. */
+        var signupOverlay = document.getElementById("signup-overlay");
+        function openSignup() {
+          signupOverlay.classList.add("open");
+          document.body.style.overflow = "hidden";
+          engageFocus(signupOverlay);
+        }
+        function closeSignup() {
+          signupOverlay.classList.remove("open");
+          if (!playerOverlay.classList.contains("open") && !detailOverlay.classList.contains("open")) {
+            document.body.style.overflow = "";
+          }
+          releaseFocus();
+        }
+        Array.prototype.forEach.call(document.querySelectorAll(".plan-choose"), function (btn) {
+          btn.addEventListener("click", openSignup);
+        });
+        document.getElementById("signup-close").addEventListener("click", closeSignup);
+        signupOverlay.addEventListener("click", function (e) { if (e.target === signupOverlay) closeSignup(); });
+
+        /* "See plans" / "Go ad-free" links inside overlays */
+        function gotoPlans(e) {
+          if (e) e.preventDefault();
+          closePlayer();
+          closeDetail();
+          var plans = document.getElementById("plans");
+          if (plans) plans.scrollIntoView({ behavior: "smooth" });
+        }
+        var playerPlansLink = document.getElementById("player-plans-link");
+        if (playerPlansLink) playerPlansLink.addEventListener("click", gotoPlans);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-goto-plans]"), function (a) {
+          a.addEventListener("click", gotoPlans);
+        });
+
+        /* "DMCA page" link inside the detail popup: close the popup, go to the section. */
+        Array.prototype.forEach.call(document.querySelectorAll("[data-goto-dmca]"), function (a) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            closeDetail();
+            var dmca = document.getElementById("dmca");
+            if (dmca) dmca.scrollIntoView({ behavior: "smooth" });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
