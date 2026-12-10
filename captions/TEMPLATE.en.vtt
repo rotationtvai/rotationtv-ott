@@ -1,0 +1,17 @@
+WEBVTT
+
+NOTE
+Template only. Replace every cue below with the program's actual spoken
+lines (or meaningful sounds). Never ship this file as-is for a real
+program. Cues are timed to the program's timeline; no cue longer than
+~7 seconds; one or two lines per cue; blank line between cues.
+
+00:00.000 --> 00:04.000
+[Template cue 1 — replace with the program's first spoken line.]
+
+00:05.000 --> 00:09.000
+[Template cue 2 — replace with the program's second spoken line.]
+
+00:10.000 --> 00:13.500
+[Template cue 3 — a sound cue, only when the sound carries meaning
+a viewer who cannot hear would otherwise miss, e.g. [door closes].]

@@ -18,7 +18,7 @@
         --line: rgba(255, 255, 255, 0.09);
         --accent: #e8323f;
         --accent-ink: #ffffff;
-        --live: #d92d20;
+        --admark: #f0b429;
         --teal: #14b8a6;
         --header-bg: rgba(11, 14, 19, 0.82);
         --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
@@ -230,29 +230,41 @@
         padding: 0.22rem 0.5rem; border-radius: 4px;
         border: 1px solid rgba(255, 255, 255, 0.35);
       }
-      .live-badge {
+      /* "ON NOW" badge: a scheduled channel, not a live broadcast. No
+         pulsing dot — nothing here is live, so nothing pulses as if it were. */
+      .sched-badge {
         position: absolute; top: 0.6rem; left: 0.6rem;
         display: inline-flex; align-items: center; gap: 0.35rem;
-        background: var(--live); color: #fff;
+        background: rgba(0, 0, 0, 0.65); color: #fff;
         font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
         padding: 0.22rem 0.5rem; border-radius: 4px;
-      }
-      .live-badge::before {
-        content: ""; width: 6px; height: 6px; border-radius: 50%;
-        background: #fff; animation: pulse 1.6s ease-in-out infinite;
+        border: 1px solid rgba(255, 255, 255, 0.35);
       }
       @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
       @media (prefers-reduced-motion: reduce) {
-        .live-badge::before { animation: none; }
         html { scroll-behavior: auto; }
         .card { transition: none; }
       }
       .progress {
+        position: relative;
         height: 5px; border-radius: 3px;
         background: var(--bg-card);
         margin-top: 0.55rem; overflow: hidden;
       }
       .progress > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+      /* Ad-break markers on a schedule progress bar: pre-roll 0:00–0:15,
+         mid-roll 5:00–5:30, post-roll 10:15–10:30 of a 10m 30s episode.
+         They mark the schedule — they do not interrupt the test stream. */
+      .progress > span.ad-mark {
+        position: absolute; top: 0; height: 100%;
+        background: var(--admark); border-radius: 0;
+      }
+      .repeat-tag {
+        display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+        color: var(--admark); border: 1px solid var(--admark); border-radius: 4px;
+        padding: 0.1rem 0.4rem; margin-left: 0.5rem; vertical-align: middle;
+      }
+      .repeat-tag[hidden] { display: none; }
       .progress-label { display: flex; justify-content: space-between; color: var(--ink-faint); font-size: 0.75rem; margin-top: 0.3rem; }
 
       .no-results {
@@ -335,8 +347,9 @@
         padding: 0.85rem 1.1rem;
       }
       .player-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .player-live {
-        background: var(--live); color: #fff;
+      .player-sched {
+        background: rgba(255, 255, 255, 0.14); color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
         font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
         padding: 0.22rem 0.5rem; border-radius: 4px;
       }
@@ -534,7 +547,7 @@
     <header>
       <a class="logo" href="#">RotationTV</a>
       <nav aria-label="Browse">
-        <a href="#live">Live</a>
+        <a href="#live">On now</a>
         <a href="#guide">Guide</a>
         <a href="#movies">Movies</a>
         <a href="https://rotationtvai.github.io/rotationtv-films/" target="_blank" rel="noopener">Films</a>
@@ -595,72 +608,72 @@
     </div>
 
     <main>
-      <!-- Live now -->
+      <!-- On now — scheduled channels (not a live broadcast) -->
       <section class="row-section" id="live" data-row>
         <div class="row-head">
-          <h2>Live now</h2>
+          <h2>On now — scheduled channels</h2>
           <div class="row-nav">
-            <button type="button" data-scroll="-1" aria-label="Scroll Live now left">‹</button>
-            <button type="button" data-scroll="1" aria-label="Scroll Live now right">›</button>
+            <button type="button" data-scroll="-1" aria-label="Scroll On now left">‹</button>
+            <button type="button" data-scroll="1" aria-label="Scroll On now right">›</button>
           </div>
         </div>
         <div class="scroller">
-          <button class="card" type="button" data-kind="live" data-title="Rotation One" data-meta="News &amp; talk · 10m 30s episodes · TV-PG" data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-search="rotation one news talk live">
-            <span class="poster" style="--a:#b91c1c;--b:#450a0a"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Rotation One</span></span>
+          <button class="card" type="button" data-kind="channel" data-title="Rotation One" data-meta="News &amp; talk · 10m 30s episodes · TV-PG" data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-search="rotation one news talk scheduled">
+            <span class="poster" style="--a:#b91c1c;--b:#450a0a"><span class="sched-badge">ON NOW</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Rotation One</span></span>
             <span class="card-body" style="display:block">
               <span class="c-title" style="display:block">Rotation One</span>
               <span class="c-meta" style="display:block">News &amp; talk · 10m 30s episodes · TV-PG</span>
-              <span class="progress" style="display:block"><span style="width:62%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-label="Live progress"></span></span>
-              <span class="progress-label" style="display:flex"><span>Morning briefing</span><span>62%</span></span>
+              <span class="progress" style="display:block"><span style="width:62%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-label="Schedule progress"></span><span class="ad-mark" style="left:0%;width:2.38%" title="Ad break: pre-roll 0:00–0:15"></span><span class="ad-mark" style="left:47.62%;width:4.76%" title="Ad break: mid-roll 5:00–5:30"></span><span class="ad-mark" style="left:97.62%;width:2.38%" title="Ad break: post-roll 10:15–10:30"></span></span>
+              <span class="progress-label" style="display:flex"><span>Scheduled programming</span><span>62%</span></span>
             </span>
           </button>
-          <button class="card" type="button" data-kind="live" data-title="Rotation Cinema" data-meta="Movies · 10m 30s · TV-14" data-stream="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" data-search="rotation cinema movies live">
-            <span class="poster" style="--a:#0f766e;--b:#042f2e"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Rotation Cinema</span></span>
+          <button class="card" type="button" data-kind="channel" data-title="Rotation Cinema" data-meta="Movies · 10m 30s · TV-14" data-stream="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" data-search="rotation cinema movies scheduled">
+            <span class="poster" style="--a:#0f766e;--b:#042f2e"><span class="sched-badge">ON NOW</span><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Rotation Cinema</span></span>
             <span class="card-body" style="display:block">
               <span class="c-title" style="display:block">Rotation Cinema</span>
               <span class="c-meta" style="display:block">Movies · Every title 10m 30s · TV-14</span>
-              <span class="progress" style="display:block"><span style="width:35%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" aria-label="Live progress"></span></span>
-              <span class="progress-label" style="display:flex"><span>Feature presentation</span><span>35%</span></span>
+              <span class="progress" style="display:block"><span style="width:35%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" aria-label="Schedule progress"></span><span class="ad-mark" style="left:0%;width:2.38%" title="Ad break: pre-roll 0:00–0:15"></span><span class="ad-mark" style="left:47.62%;width:4.76%" title="Ad break: mid-roll 5:00–5:30"></span><span class="ad-mark" style="left:97.62%;width:2.38%" title="Ad break: post-roll 10:15–10:30"></span></span>
+              <span class="progress-label" style="display:flex"><span>Scheduled programming</span><span>35%</span></span>
             </span>
           </button>
-          <button class="card" type="button" data-kind="live" data-title="Rotation Retro" data-meta="Classic TV · 10m 30s episodes · TV-PG" data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" data-search="rotation retro classic tv live">
-            <span class="poster" style="--a:#b45309;--b:#451a03"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Rotation Retro</span></span>
+          <button class="card" type="button" data-kind="channel" data-title="Rotation Retro" data-meta="Classic TV · 10m 30s episodes · TV-PG" data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" data-search="rotation retro classic tv scheduled">
+            <span class="poster" style="--a:#b45309;--b:#451a03"><span class="sched-badge">ON NOW</span><span class="rating" aria-label="Rated TV-PG">TV-PG</span><span class="p-title">Rotation Retro</span></span>
             <span class="card-body" style="display:block">
               <span class="c-title" style="display:block">Rotation Retro</span>
               <span class="c-meta" style="display:block">Classic TV · 10m 30s episodes · TV-PG</span>
-              <span class="progress" style="display:block"><span style="width:78%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78" aria-label="Live progress"></span></span>
-              <span class="progress-label" style="display:flex"><span>Golden age hour</span><span>78%</span></span>
+              <span class="progress" style="display:block"><span style="width:78%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78" aria-label="Schedule progress"></span><span class="ad-mark" style="left:0%;width:2.38%" title="Ad break: pre-roll 0:00–0:15"></span><span class="ad-mark" style="left:47.62%;width:4.76%" title="Ad break: mid-roll 5:00–5:30"></span><span class="ad-mark" style="left:97.62%;width:2.38%" title="Ad break: post-roll 10:15–10:30"></span></span>
+              <span class="progress-label" style="display:flex"><span>Scheduled programming</span><span>78%</span></span>
             </span>
           </button>
-          <button class="card" type="button" data-kind="live" data-title="Rotation Kids" data-meta="Cartoons · 10m 30s episodes · TV-Y" data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-search="rotation kids cartoons live">
-            <span class="poster" style="--a:#15803d;--b:#052e16"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-Y">TV-Y</span><span class="p-title">Rotation Kids</span></span>
+          <button class="card" type="button" data-kind="channel" data-title="Rotation Kids" data-meta="Cartoons · 10m 30s episodes · TV-Y" data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" data-search="rotation kids cartoons scheduled">
+            <span class="poster" style="--a:#15803d;--b:#052e16"><span class="sched-badge">ON NOW</span><span class="rating" aria-label="Rated TV-Y">TV-Y</span><span class="p-title">Rotation Kids</span></span>
             <span class="card-body" style="display:block">
               <span class="c-title" style="display:block">Rotation Kids</span>
               <span class="c-meta" style="display:block">Cartoons · 10m 30s episodes · TV-Y</span>
-              <span class="progress" style="display:block"><span style="width:44%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44" aria-label="Live progress"></span></span>
-              <span class="progress-label" style="display:flex"><span>Toon block</span><span>44%</span></span>
+              <span class="progress" style="display:block"><span style="width:44%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44" aria-label="Schedule progress"></span><span class="ad-mark" style="left:0%;width:2.38%" title="Ad break: pre-roll 0:00–0:15"></span><span class="ad-mark" style="left:47.62%;width:4.76%" title="Ad break: mid-roll 5:00–5:30"></span><span class="ad-mark" style="left:97.62%;width:2.38%" title="Ad break: post-roll 10:15–10:30"></span></span>
+              <span class="progress-label" style="display:flex"><span>Scheduled programming</span><span>44%</span></span>
             </span>
           </button>
-          <button class="card" type="button" data-kind="live" data-title="Rotation Sci-Fi" data-meta="Sci-fi · 10m 30s episodes · TV-14" data-stream="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" data-search="rotation sci-fi marathon live">
-            <span class="poster" style="--a:#155e75;--b:#082f3a"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Rotation Sci-Fi</span></span>
+          <button class="card" type="button" data-kind="channel" data-title="Rotation Sci-Fi" data-meta="Sci-fi · 10m 30s episodes · TV-14" data-stream="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8" data-search="rotation sci-fi marathon scheduled">
+            <span class="poster" style="--a:#155e75;--b:#082f3a"><span class="sched-badge">ON NOW</span><span class="rating" aria-label="Rated TV-14">TV-14</span><span class="p-title">Rotation Sci-Fi</span></span>
             <span class="card-body" style="display:block">
               <span class="c-title" style="display:block">Rotation Sci-Fi</span>
               <span class="c-meta" style="display:block">Sci-fi marathon · 10m 30s episodes · TV-14</span>
-              <span class="progress" style="display:block"><span style="width:57%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="57" aria-label="Live progress"></span></span>
-              <span class="progress-label" style="display:flex"><span>Marathon block</span><span>57%</span></span>
+              <span class="progress" style="display:block"><span style="width:57%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="57" aria-label="Schedule progress"></span><span class="ad-mark" style="left:0%;width:2.38%" title="Ad break: pre-roll 0:00–0:15"></span><span class="ad-mark" style="left:47.62%;width:4.76%" title="Ad break: mid-roll 5:00–5:30"></span><span class="ad-mark" style="left:97.62%;width:2.38%" title="Ad break: post-roll 10:15–10:30"></span></span>
+              <span class="progress-label" style="display:flex"><span>Scheduled programming</span><span>57%</span></span>
             </span>
           </button>
-          <button class="card" type="button" data-kind="live" data-title="Rotation Docs" data-meta="Documentaries · 10m 30s episodes · TV-G" data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" data-search="rotation docs documentaries live">
-            <span class="poster" style="--a:#7c2d12;--b:#2a0e04"><span class="live-badge">LIVE</span><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Rotation Docs</span></span>
+          <button class="card" type="button" data-kind="channel" data-title="Rotation Docs" data-meta="Documentaries · 10m 30s episodes · TV-G" data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" data-search="rotation docs documentaries scheduled">
+            <span class="poster" style="--a:#7c2d12;--b:#2a0e04"><span class="sched-badge">ON NOW</span><span class="rating" aria-label="Rated TV-G">TV-G</span><span class="p-title">Rotation Docs</span></span>
             <span class="card-body" style="display:block">
               <span class="c-title" style="display:block">Rotation Docs</span>
               <span class="c-meta" style="display:block">Documentaries · 10m 30s episodes · TV-G</span>
-              <span class="progress" style="display:block"><span style="width:71%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="71" aria-label="Live progress"></span></span>
-              <span class="progress-label" style="display:flex"><span>Planet hour</span><span>71%</span></span>
+              <span class="progress" style="display:block"><span style="width:71%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="71" aria-label="Schedule progress"></span><span class="ad-mark" style="left:0%;width:2.38%" title="Ad break: pre-roll 0:00–0:15"></span><span class="ad-mark" style="left:47.62%;width:4.76%" title="Ad break: mid-roll 5:00–5:30"></span><span class="ad-mark" style="left:97.62%;width:2.38%" title="Ad break: post-roll 10:15–10:30"></span></span>
+              <span class="progress-label" style="display:flex"><span>Scheduled programming</span><span>71%</span></span>
             </span>
           </button>
         </div>
-        <p class="live-note">Live channels include sponsor breaks on every plan.</p>
+        <p class="live-note">Scheduled channels include sponsor breaks on every plan. Nothing on this page is a live broadcast.</p>
       </section>
 
       <!-- Program guide -->
@@ -668,7 +681,7 @@
         <div class="row-head">
           <h2 id="guide-title">Program guide</h2>
         </div>
-        <p class="guide-note">What's scheduled now and next on each channel, in your local time. The schedule runs in 10m 30s slots and loops through the day. Each channel plays its stream continuously — this guide shows the program scheduled for the current slot and what comes up after it.</p>
+        <p class="guide-note">What's scheduled now and next on each channel, in your local time. The schedule runs in 10m 30s slots and loops through the day. Each channel plays a scheduled playlist continuously — not a live broadcast. Programs repeat: anything airing after the first pass through a channel's lineup is labeled Repeat, with its loop number. The catalog holds 47 titles — about 8.2 hours of programming — repeating to fill 24 hours. Ad breaks fall at 0:00, 5:00–5:30, and 10:15–10:30 in each episode (1 minute total on the free plan); the markers on the progress bars show where they fall.</p>
         <div id="guide-rows"></div>
       </section>
 
@@ -945,14 +958,14 @@
       <section class="row-section plans-section" id="plans">
         <div class="plans-head">
           <h2>Plans — launch pricing</h2>
-          <p class="plans-sub">Every plan includes the full guide and the live channels. Paid plans remove ads from on-demand episodes; live channels keep sponsor breaks on every plan. Cancel anytime.</p>
+          <p class="plans-sub">Every plan includes the full guide and the scheduled channels. Paid plans remove ads from on-demand episodes; scheduled channels keep sponsor breaks on every plan. Cancel anytime.</p>
         </div>
         <div class="plans-grid">
           <article class="plan-card">
             <h3 class="plan-name">Rotation Free</h3>
             <p class="plan-price">$0<span>/mo</span></p>
             <ul>
-              <li>Full guide + live channels</li>
+              <li>Full guide + scheduled channels</li>
               <li>1 minute of ads per 10:30 episode</li>
               <li>720p quality</li>
               <li>Watch on 1 screen</li>
@@ -1122,7 +1135,7 @@
       <div class="modal player-modal">
         <div class="player-head">
           <h3 id="player-title"></h3>
-          <span class="player-live" id="player-live" hidden>LIVE</span>
+          <span class="player-sched" id="player-sched" hidden>ON NOW</span>
           <button class="cc-btn" id="player-cc" type="button" aria-pressed="false" aria-label="Toggle captions">CC</button>
           <button class="player-close" id="player-close" type="button" aria-label="Close player">✕</button>
         </div>
@@ -1170,12 +1183,12 @@
 
         var playerOverlay = document.getElementById("player-overlay");
         var playerTitle = document.getElementById("player-title");
-        var playerLive = document.getElementById("player-live");
+        var playerSched = document.getElementById("player-sched");
         var playerStatus = document.getElementById("player-status");
         var video = document.getElementById("player-video");
         var hls = null;
         var currentUrl = "";
-        var currentLive = false;
+        var currentSched = false;
         var currentChannel = -1;
         var captionsOn = false;
 
@@ -1200,22 +1213,23 @@
           try { video.load(); } catch (e) {}
         }
 
-        function openPlayer(title, url, isLive, channelIndex) {
+        function openPlayer(title, url, isSched, channelIndex) {
           var wasOpen = playerOverlay.classList.contains("open");
           var trigger = detailOverlay.classList.contains("open") ? lastTrigger : document.activeElement;
           closeDetail();
           playerTitle.textContent = title;
-          playerLive.hidden = !isLive;
+          playerSched.hidden = !isSched;
           playerOverlay.classList.add("open");
           if (!wasOpen) engageFocus(playerOverlay, trigger);
           document.body.style.overflow = "hidden";
           currentUrl = url;
-          currentLive = !!isLive;
+          currentSched = !!isSched;
           currentChannel = (typeof channelIndex === "number") ? channelIndex : -1;
           captionsOn = false;
           updateCcButton();
           updateChannelBar();
           destroyHls();
+          attachCaptions(title);
           setStatus("Loading stream…", false, url);
 
           function tryPlay() {
@@ -1240,9 +1254,9 @@
             hls.loadSource(url);
             hls.attachMedia(video);
             hls.on(Hls.Events.MANIFEST_PARSED, function () {
-              setStatus(isLive ? "Live — playing now." : "Playing now.", false, url);
+              setStatus(isSched ? "Scheduled channel — playing now." : "Playing now.", false, url);
               refreshCaptions();
-              if (isLive) startPreloadNext();
+              if (isSched) startPreloadNext();
               tryPlay();
             });
             hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, function () { refreshCaptions(); });
@@ -1263,7 +1277,7 @@
             video.src = url;
             video.addEventListener("loadedmetadata", function onMeta() {
               video.removeEventListener("loadedmetadata", onMeta);
-              setStatus(isLive ? "Live — playing now." : "Playing now.", false, url);
+              setStatus(isSched ? "Scheduled channel — playing now." : "Playing now.", false, url);
               refreshCaptions();
               tryPlay();
             });
@@ -1307,12 +1321,12 @@
           if (wasOpen && !playerOverlay.classList.contains("open")) releaseFocus();
         }
 
-        /* Card clicks: live channels go straight to the player, titles open the popup. */
+        /* Card clicks: scheduled channels go straight to the player, titles open the popup. */
         var cards = document.querySelectorAll(".card");
         Array.prototype.forEach.call(cards, function (card) {
           card.addEventListener("click", function () {
-            if (card.getAttribute("data-kind") === "live") {
-              openPlayer(card.getAttribute("data-title"), card.getAttribute("data-stream") || DEFAULT_STREAM, true, liveIndexOf(card));
+            if (card.getAttribute("data-kind") === "channel") {
+              openPlayer(card.getAttribute("data-title"), card.getAttribute("data-stream") || DEFAULT_STREAM, true, schedIndexOf(card));
             } else {
               openDetail(card);
             }
@@ -1387,20 +1401,40 @@
            Each channel plays its stream continuously; the guide is a schedule,
            not the player. It lists the program scheduled for the current
            10m 30s slot and the ones that follow, looping through the day.
-           The guide rows, the Live-row progress bars and the player's
+           The guide rows, the On-now-row progress bars and the player's
            on-now / up-next line all read from this one schedule, computed
-           from the viewer's local clock — nothing is stored or sent anywhere. */
+           from the viewer's local clock — nothing is stored or sent anywhere.
+           Server schedule (not wired yet): the 24/7 engine in
+           ~/workspace/rotation-merged/db/channel.js already serves
+           GET /channels/main/now and /channels/main/epg, but the Cloud Run
+           service rotation-live is not deployed (GCP billing unattached),
+           so this page MUST NOT fetch it — a fetch to an endpoint that does
+           not exist would fail and the guide would go stale. When the
+           endpoint is live, replace slotInfo with the server response:
+           server clock, server-computed isRepeat/loopIndex, and the
+           off-air / no-schedule states. The media-URL question is still
+           open (migration 012 media_url vs resolving contentRef through
+           the VOD catalogue); until it is decided, the player keeps its
+           test-stream fallback with attribution. */
         var SLOT_SECONDS = 630; /* 10m 30s */
+        /* Ad-break markers for one 630 s episode: pre-roll 0:00–0:15,
+           mid-roll 5:00–5:30 (2×15 s centred on 5:15), post-roll
+           10:15–10:30. Percentages are seconds / 630. */
+        var AD_MARKS = [
+          { left: "0%", width: "2.38%", label: "Ad break: pre-roll 0:00–0:15" },
+          { left: "47.62%", width: "4.76%", label: "Ad break: mid-roll 5:00–5:30" },
+          { left: "97.62%", width: "2.38%", label: "Ad break: post-roll 10:15–10:30" }
+        ];
         var LINEUPS = {
-          "Rotation One": ["Morning briefing", "The Switchboard", "Night Shift Radio", "Second Draft", "Harbor Lights", "Wild Frequency"],
+          "Rotation One": ["Graveyard Shift", "The Switchboard", "Night Shift Radio", "Second Draft", "Harbor Lights", "Wild Frequency"],
           "Rotation Cinema": ["Last Light Express", "The Quiet Harbor", "Neon Parade", "Dust & Chrome", "Glass Orchard", "Skyline Run"],
           "Rotation Retro": ["Harbor Lights", "Backroads", "The Switchboard", "Paper Moons", "Night Shift Radio", "Second Draft"],
-          "Rotation Kids": ["Paper Moons", "Hoops in 10", "Skyline Run", "Neon Parade", "Trackside", "Paper Moons"],
+          "Rotation Kids": ["Paper Moons", "Hoops in 10", "Skyline Run", "Neon Parade", "Trackside", "Block Party Builders"],
           "Rotation Sci-Fi": ["The Long Signal", "Starfall Station", "Echo Planet", "Neon Orbit", "The Vanishing Ship", "Android Hollow", "Deep Static"],
           "Rotation Docs": ["The Quiet Harbor", "Glass Orchard", "Backroads", "Trackside", "Gridiron Breakdown", "Harbor Lights"]
         };
-        var liveCardList = Array.prototype.slice.call(document.querySelectorAll("#live .card"));
-        var channels = liveCardList.map(function (card, i) {
+        var schedCardList = Array.prototype.slice.call(document.querySelectorAll("#live .card"));
+        var channels = schedCardList.map(function (card, i) {
           var name = card.getAttribute("data-title") || "";
           var meta = card.getAttribute("data-meta") || "";
           return {
@@ -1412,38 +1446,48 @@
             card: card
           };
         });
-        function liveIndexOf(card) { return liveCardList.indexOf(card); }
+        function schedIndexOf(card) { return schedCardList.indexOf(card); }
 
+        /* Repeat labelling mirrors the server engine
+           (rotation-merged/db/channel.js): loopIndex 0 is the first run
+           of a channel's lineup since midnight; loopIndex 1+ is a repeat
+           pass, labelled "Repeat" so the page never implies 24 hours of
+           unique programming. Each pass airs every lineup title once. */
         function slotInfo(ch, when) {
           var midnight = new Date(when.getFullYear(), when.getMonth(), when.getDate());
           var secs = (when - midnight) / 1000;
           var slot = Math.floor(secs / SLOT_SECONDS);
           var len = ch.lineup.length;
           var idx = (((slot + ch.offset) % len) + len) % len;
+          var loopIndex = Math.floor(slot / len);
           var start = new Date(midnight.getTime() + slot * SLOT_SECONDS * 1000);
           var next = [];
           for (var k = 1; k <= 3; k++) {
-            next.push({ name: ch.lineup[(idx + k) % len], start: new Date(start.getTime() + k * SLOT_SECONDS * 1000) });
+            var nLoop = Math.floor((slot + k) / len);
+            next.push({ name: ch.lineup[(idx + k) % len], start: new Date(start.getTime() + k * SLOT_SECONDS * 1000), isRepeat: nLoop > 0, loopIndex: nLoop });
           }
           return {
             name: ch.lineup[idx],
             start: start,
             end: new Date(start.getTime() + SLOT_SECONDS * 1000),
             progress: (secs - slot * SLOT_SECONDS) / SLOT_SECONDS,
+            isRepeat: loopIndex > 0,
+            loopIndex: loopIndex,
             next: next
           };
         }
         function fmtTime(d) { return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
 
-        /* Live-row cards: progress through the current schedule slot + the program scheduled for it. */
+        /* On-now-row cards: progress through the current schedule slot +
+           the program scheduled for it, with repeats labelled. */
         function updateLiveCards(now) {
           channels.forEach(function (ch) {
             var info = slotInfo(ch, now);
             var pct = Math.round(info.progress * 100);
-            var bar = ch.card.querySelector(".progress > span");
+            var bar = ch.card.querySelector(".progress > span:not(.ad-mark)");
             if (bar) { bar.style.width = pct + "%"; bar.setAttribute("aria-valuenow", String(pct)); }
             var labels = ch.card.querySelectorAll(".progress-label > span");
-            if (labels.length === 2) { labels[0].textContent = info.name; labels[1].textContent = pct + "%"; }
+            if (labels.length === 2) { labels[0].textContent = info.name + (info.isRepeat ? " · Repeat" : ""); labels[1].textContent = pct + "%"; }
           });
         }
 
@@ -1478,6 +1522,9 @@
             nowLabel.textContent = "On now";
             var nowName = document.createElement("span");
             nowName.className = "g-name";
+            var repeatTag = document.createElement("span");
+            repeatTag.className = "repeat-tag";
+            repeatTag.hidden = true;
             var nowTime = document.createElement("span");
             nowTime.className = "guide-time";
             var prog = document.createElement("div");
@@ -1488,7 +1535,15 @@
             progBar.setAttribute("aria-valuemax", "100");
             progBar.setAttribute("aria-label", "Program progress on " + ch.title);
             prog.appendChild(progBar);
-            nowBox.appendChild(nowLabel); nowBox.appendChild(nowName); nowBox.appendChild(nowTime); nowBox.appendChild(prog);
+            AD_MARKS.forEach(function (m) {
+              var mark = document.createElement("span");
+              mark.className = "ad-mark";
+              mark.style.left = m.left;
+              mark.style.width = m.width;
+              mark.title = m.label;
+              prog.appendChild(mark);
+            });
+            nowBox.appendChild(nowLabel); nowBox.appendChild(nowName); nowBox.appendChild(repeatTag); nowBox.appendChild(nowTime); nowBox.appendChild(prog);
 
             var nextBox = document.createElement("div");
             nextBox.className = "guide-next";
@@ -1509,7 +1564,7 @@
 
             row.appendChild(chan); row.appendChild(nowBox); row.appendChild(nextBox);
             host.appendChild(row);
-            guideViews.push({ ch: ch, name: nowName, time: nowTime, bar: progBar, items: items });
+            guideViews.push({ ch: ch, name: nowName, repeat: repeatTag, time: nowTime, bar: progBar, items: items });
           });
         })();
 
@@ -1517,13 +1572,15 @@
           guideViews.forEach(function (v) {
             var info = slotInfo(v.ch, now);
             v.name.textContent = info.name;
+            v.repeat.hidden = !info.isRepeat;
+            v.repeat.textContent = info.isRepeat ? ("Repeat · Loop " + info.loopIndex) : "";
             v.time.textContent = fmtTime(info.start) + " – " + fmtTime(info.end);
             var pct = Math.round(info.progress * 100);
             v.bar.style.width = pct + "%";
             v.bar.setAttribute("aria-valuenow", String(pct));
             v.items.forEach(function (item, k) {
               item.time.textContent = fmtTime(info.next[k].start);
-              item.name.textContent = info.next[k].name;
+              item.name.textContent = info.next[k].name + (info.next[k].isRepeat ? " (Repeat)" : "");
             });
           });
         }
@@ -1533,16 +1590,18 @@
         var chanNameEl = document.getElementById("chan-name");
         var upNextEl = document.getElementById("player-upnext");
         function updateChannelBar() {
-          var isCh = currentLive && currentChannel >= 0 && channels.length > 0;
+          var isCh = currentSched && currentChannel >= 0 && channels.length > 0;
           playerChannelsEl.hidden = !isCh;
           if (isCh) chanNameEl.textContent = channels[currentChannel].title + " · Channel " + (currentChannel + 1) + " of " + channels.length;
           updateUpNext();
         }
         function updateUpNext() {
-          if (!(currentLive && currentChannel >= 0 && channels.length > 0)) { upNextEl.hidden = true; return; }
+          if (!(currentSched && currentChannel >= 0 && channels.length > 0)) { upNextEl.hidden = true; return; }
           var info = slotInfo(channels[currentChannel], new Date());
           upNextEl.hidden = false;
-          upNextEl.textContent = "Guide — on now: " + info.name + " · up next: " + info.next[0].name + " at " + fmtTime(info.next[0].start);
+          var nowLabel = info.name + (info.isRepeat ? " (Repeat)" : "");
+          var nextLabel = info.next[0].name + (info.next[0].isRepeat ? " (Repeat)" : "");
+          upNextEl.textContent = "Guide — on now: " + nowLabel + " · up next: " + nextLabel + " at " + fmtTime(info.next[0].start);
         }
         function surf(step) {
           if (currentChannel < 0 || channels.length < 2) return;
@@ -1580,8 +1639,27 @@
           if (nxt.url !== currentUrl) startPreload(nxt.url);
         }
 
-        /* Captions: uses the caption/subtitle tracks the stream itself
-           provides (via hls.js, or the browser's native HLS). */
+        /* Captions: sidecar WebVTT files per program (captions/) plus the
+           caption/subtitle tracks a stream itself provides (via hls.js,
+           or the browser's native HLS). The registry mirrors
+           captions/registry.json and is EMPTY today — no real caption
+           file exists yet. Adding one is a data change: drop the .vtt in
+           captions/, add one line here and in registry.json. No track is
+           attached when the registry has no entry for a title, and the
+           player never claims captions exist for that stream. */
+        var CAPTION_FILES = {};
+        function attachCaptions(title) {
+          var tracks = video.querySelectorAll("track");
+          Array.prototype.forEach.call(tracks, function (t) { t.remove(); });
+          var file = CAPTION_FILES[title];
+          if (!file) return;
+          var track = document.createElement("track");
+          track.kind = "captions";
+          track.srclang = "en";
+          track.label = "English";
+          track.src = file;
+          video.appendChild(track);
+        }
         var ccBtn = document.getElementById("player-cc");
         function captionTrackCount() {
           var n = 0, i;
@@ -1618,7 +1696,7 @@
           setStatus(captionsOn ? "Captions on." : "Captions off.", false, currentUrl);
         });
 
-        /* One clock for the guide, the Live row and the player. */
+        /* One clock for the guide, the On-now row and the player. */
         function refreshSchedule() {
           var now = new Date();
           updateLiveCards(now);

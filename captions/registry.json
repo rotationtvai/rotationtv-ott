@@ -1,0 +1,1 @@
+{"captions":{},"note":"Maps a program title to its caption file(s), relative to public/. Empty until the first real caption file is written. The page's CAPTION_FILES registry in index.html must agree with this file.","version":1}
